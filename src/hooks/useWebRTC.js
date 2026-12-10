@@ -330,6 +330,19 @@ export default function useWebRTC({
           );
         }
       });
+
+      // Acquire local camera/mic BEFORE joining the room. Peer connections are
+      // then created with these tracks already attached (pc.addTrack in
+      // createPeer), so every other participant — e.g. a guest watching the
+      // host — receives the video from the very first negotiation. Joining
+      // first created recvonly transceivers and depended on late-track
+      // renegotiation, which silently failed, leaving remote camera tiles black.
+      if (initialMicEnabled) await requestMedia("audio");
+      if (initialCameraEnabled) await requestMedia("video");
+      if (cancelled || !mountedRef.current || !canStartMediaRef.current) {
+        return;
+      }
+
       const socket = getSocket(accessToken);
       socketRef.current = socket;
       onSocketReadyRef.current?.(socket);
@@ -551,11 +564,8 @@ export default function useWebRTC({
         audioTracks: localStreamRef.current?.getAudioTracks().length || 0,
         videoTracks: localStreamRef.current?.getVideoTracks().length || 0,
       });
-      void (async () => {
-        if (!canStartMediaRef.current) return;
-        if (initialMicEnabled) await requestMedia("audio");
-        if (initialCameraEnabled) await requestMedia("video");
-      })();
+      // Local media was already acquired before joining (see top of init), so
+      // peer connections created from here on include the tracks immediately.
     }
 
     init();
