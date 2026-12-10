@@ -18,8 +18,12 @@ export default function SelfVideo({
   const videoRef = useRef(null);
 
   useEffect(() => {
-    if (videoRef.current && localStream) {
-      videoRef.current.srcObject = localStream;
+    const video = videoRef.current;
+    if (!video) return;
+    video.srcObject = localStream || null;
+    if (localStream) {
+      // Keep playback alive when the element is reused for a new stream.
+      video.play().catch(() => {});
     }
   }, [localStream]);
 

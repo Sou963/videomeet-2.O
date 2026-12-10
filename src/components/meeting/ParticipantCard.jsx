@@ -24,7 +24,14 @@ export default function ParticipantCard({
   }, []);
 
   useEffect(() => {
-    if (videoRef.current) videoRef.current.srcObject = participant.stream || null;
+    if (videoRef.current) {
+      videoRef.current.srcObject = participant.stream || null;
+      if (participant.stream) {
+        // React can reuse the element when a peer's stream changes, and the
+        // autoplay attribute is not re-evaluated for a new srcObject.
+        videoRef.current.play().catch(() => {});
+      }
+    }
     if (audioRef.current) {
       audioRef.current.srcObject = participant.stream || null;
       resumeRemoteAudio();
@@ -38,8 +45,15 @@ export default function ParticipantCard({
     };
   }, [participant.stream, resumeRemoteAudio]);
 
+  // Only render a video element when the remote stream really carries a video
+  // track. An audio-only stream with a stale "video: true" flag used to paint
+  // an empty black tile instead of the participant avatar.
+  const hasVideoTrack =
+    (participant.stream?.getVideoTracks?.().length ?? 0) > 0;
   const hasVideo =
-    isScreenSharing || (participant.video !== false && !!participant.stream);
+    !!participant.stream &&
+    hasVideoTrack &&
+    (isScreenSharing || participant.video !== false);
   const hasAudio = participant.audio !== false;
 
   // Real audio activity detection using Web Audio API

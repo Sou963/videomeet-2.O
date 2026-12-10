@@ -202,8 +202,18 @@ export default function useWebRTC({
       setLocalStream(new MediaStream(local.getTracks()));
 
       if (!screenStreamRef.current) {
-        for (const peer of Object.values(peersRef.current)) {
-          await peer.addLocalTrack(track);
+        // One failing peer must not abort attaching this track to the rest,
+        // nor flip the local camera/mic off for everyone.
+        for (const [peerId, peer] of Object.entries(peersRef.current)) {
+          try {
+            await peer.addLocalTrack(track);
+          } catch (peerError) {
+            console.error("[WebRTC] Could not add local track to peer:", {
+              peerId,
+              kind: trackKind,
+              error: peerError.message,
+            });
+          }
         }
       }
 
@@ -283,13 +293,12 @@ export default function useWebRTC({
       peersRef.current[peerId] = { ...peer, name: peerName };
       peerStatesRef.current[peerId] = "connecting";
 
-      // Show placeholder immediately so UI updates
+      // Show placeholder immediately so UI updates. Do not write audio/video
+      // here: this runs after an await, so it would overwrite the real media
+      // status that arrived from "room-members"/"media-status" in the meantime.
       updateRemoteParticipant(peerId, {
         name: peerName,
         role: peerRole,
-        stream: null,
-        audio: true,
-        video: true,
         connectionState: "connecting",
       });
 
@@ -421,7 +430,6 @@ export default function useWebRTC({
             updateRemoteParticipant(from, {
               name: "Participant",
               role,
-              stream: null,
               connectionState: "connecting",
             });
             peerStatesRef.current[from] = "connecting";
@@ -660,22 +668,36 @@ export default function useWebRTC({
     }
     try {
       const screenStream = await navigator.mediaDevices.getDisplayMedia({
-        video: true,
+        video: {
+          cursor: "always",
+        },
         audio: true,
       });
+      const screenVideoTrack = screenStream.getVideoTracks()[0];
+      if (!screenVideoTrack) {
+        screenStream.getTracks().forEach((track) => track.stop());
+        throw new Error("The browser did not provide a screen video track.");
+      }
+
       screenStreamRef.current = screenStream;
       setScreenStream(screenStream);
       setIsScreenSharing(true);
 
-      const screenVideoTrack = screenStream.getVideoTracks()[0];
-      if (screenVideoTrack) {
-        for (const peer of Object.values(peersRef.current)) {
+      const failedPeers = [];
+      for (const [peerId, peer] of Object.entries(peersRef.current)) {
+        try {
           await peer.addLocalTrack(screenVideoTrack);
+        } catch (error) {
+          console.error("[WebRTC] Could not share screen with participant:", {
+            peerId,
+            error: error.message,
+          });
+          failedPeers.push(peer.name || peerId);
         }
       }
 
       // Handle browser native "Stop Sharing" button
-      screenVideoTrack?.addEventListener("ended", () => {
+      screenVideoTrack.addEventListener("ended", () => {
         const cameraTrack = localStreamRef.current?.getVideoTracks()[0];
         replaceVideoTrack(peersRef.current, cameraTrack || null);
         screenStreamRef.current?.getTracks().forEach((t) => t.stop());
@@ -696,8 +718,17 @@ export default function useWebRTC({
         video: cameraEnabledRef.current || Boolean(screenVideoTrack),
         screenSharing: true,
       });
-    } catch {
-      setError("Screen sharing was cancelled.");
+      if (failedPeers.length) {
+        setError(
+          `Screen sharing started, but could not connect it to: ${failedPeers.join(", ")}.`
+        );
+      }
+    } catch (error) {
+      const message =
+        error.name === "NotAllowedError"
+          ? "Screen sharing was canceled or permission was denied."
+          : `Screen sharing could not start: ${error.message}`;
+      setError(message);
     }
   }, [meetingId, setError, socketRef]);
 

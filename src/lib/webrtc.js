@@ -100,6 +100,20 @@ export function createPeer({
   let restartInProgress = false;
   let restartAttempts = 0;
   let lastRestartRequestAt = 0;
+  let negotiationPending = false;
+  let offerInProgress = false;
+  // Higher-ID peer retries until the lower-ID peer's offer arrives. A single
+  // retry is not enough: if it fires while either side is still mid-negotiation
+  // (have-local-offer), the request is dropped and the new track never sends.
+  let negotiationRetryTimer = null;
+  let negotiationWaitStartedAt = 0;
+  let lastNegotiationRequestAt = 0;
+  let lastRestartFallbackAt = 0;
+
+  // Any local change (track added, direction upgraded) funnels through the
+  // same deterministic renegotiation path instead of relying only on the
+  // manual call sites in addLocalTrack.
+  pc.onnegotiationneeded = () => requestNegotiation();
 
   const localTracks = localStream?.getTracks() || [];
   for (const kind of ["audio", "video"]) {
@@ -215,7 +229,7 @@ export function createPeer({
       pc.signalingState !== "stable" ||
       !socket.connected
     ) {
-      return;
+      return false;
     }
 
     restartInProgress = true;
@@ -226,10 +240,12 @@ export function createPeer({
       socket.emit("webrtc-signal", {
         meetingId,
         targetId: peerId,
-        signal: offer,
+        signal: pc.localDescription,
       });
+      return true;
     } catch (err) {
       console.warn("[WebRTC] ICE restart failed:", err.message);
+      return false;
     } finally {
       restartInProgress = false;
     }
@@ -299,6 +315,9 @@ export function createPeer({
       peerId,
       state: pc.signalingState,
     });
+    if (pc.signalingState === "stable") {
+      void flushNegotiation();
+    }
   };
 
   pc.onconnectionstatechange = () => {
@@ -312,7 +331,8 @@ export function createPeer({
   };
 
   async function createOffer(iceRestart = false) {
-    if (pc.signalingState !== "stable") return;
+    if (pc.signalingState !== "stable" || offerInProgress) return false;
+    offerInProgress = true;
     try {
       const offer = await pc.createOffer({ iceRestart });
       await pc.setLocalDescription(offer);
@@ -321,17 +341,105 @@ export function createPeer({
         targetId: peerId,
         signal: pc.localDescription,
       });
+      return true;
     } catch (err) {
       console.warn("[WebRTC] Offer creation error:", err.message);
+      return false;
+    } finally {
+      offerInProgress = false;
     }
+  }
+
+  async function flushNegotiation() {
+    if (
+      myId > peerId ||
+      !negotiationPending ||
+      pc.signalingState !== "stable" ||
+      offerInProgress
+    ) {
+      return;
+    }
+    negotiationPending = false;
+    const offerCreated = await createOffer();
+    if (!offerCreated && pc.signalingState !== "stable") {
+      negotiationPending = true;
+    }
+  }
+
+  function clearNegotiationFallback() {
+    if (negotiationRetryTimer) {
+      clearInterval(negotiationRetryTimer);
+      negotiationRetryTimer = null;
+    }
+    negotiationWaitStartedAt = 0;
+  }
+
+  // The lower-ID peer owns offer creation. If no offer arrives (older backend
+  // drops "negotiation-needed", or the peer was mid-negotiation when the
+  // request landed), keep asking for a renegotiation via "ice-restart-request"
+  // until an offer/answer comes back — otherwise a camera track added after
+  // the connection was created is never sent and remote tiles stay black.
+  function scheduleNegotiationRetry() {
+    if (negotiationRetryTimer) return;
+    negotiationWaitStartedAt = Date.now();
+    negotiationRetryTimer = setInterval(() => {
+      if (!socket.connected || pc.signalingState !== "stable") return;
+      const now = Date.now();
+      if (now - negotiationWaitStartedAt > 30000) {
+        clearNegotiationFallback();
+        return;
+      }
+      if (now - lastRestartFallbackAt < 2500) return;
+      lastRestartFallbackAt = now;
+      socket.emit("webrtc-signal", {
+        meetingId,
+        targetId: peerId,
+        signal: { type: "ice-restart-request" },
+      });
+    }, 1000);
+    negotiationRetryTimer?.unref?.();
+  }
+
+  function requestNegotiation() {
+    if (myId < peerId) {
+      negotiationPending = true;
+      void flushNegotiation();
+      return;
+    }
+    if (!socket.connected) return;
+
+    const now = Date.now();
+    if (now - lastNegotiationRequestAt >= 2000) {
+      lastNegotiationRequestAt = now;
+      socket.emit("webrtc-signal", {
+        meetingId,
+        targetId: peerId,
+        signal: { type: "negotiation-needed" },
+      });
+    }
+    scheduleNegotiationRetry();
   }
 
   // ── Signal handler ───────────────────────────────────────────────
   async function processSignal(signal) {
     try {
       if (signal.type === "ice-restart-request") {
-        await restartIce();
+        // Never drop this silently: if we cannot restart right now (signaling
+        // not stable yet, restart in flight, attempts exhausted), queue a
+        // normal renegotiation so it flushes as soon as we reach "stable".
+        // A plain offer carries the same new/changed tracks.
+        const restarted = await restartIce();
+        if (!restarted && myId < peerId) {
+          negotiationPending = true;
+          void flushNegotiation();
+        }
+      } else if (signal.type === "negotiation-needed") {
+        if (myId < peerId) {
+          negotiationPending = true;
+          await flushNegotiation();
+        }
       } else if (signal.type === "offer") {
+        clearNegotiationFallback();
         remoteDescriptionSet = false;
         await pc.setRemoteDescription(new RTCSessionDescription(signal));
         remoteDescriptionSet = true;
@@ -353,6 +461,7 @@ export function createPeer({
           signal: answer,
         });
       } else if (signal.type === "answer") {
+        clearNegotiationFallback();
         remoteDescriptionSet = false;
         await pc.setRemoteDescription(new RTCSessionDescription(signal));
         remoteDescriptionSet = true;
@@ -392,6 +501,7 @@ export function createPeer({
   function close() {
     clearTimeout(disconnectTimer);
     clearInterval(statsTimer);
+    clearNegotiationFallback();
     try {
       pc.close();
     } catch {
@@ -403,21 +513,39 @@ export function createPeer({
     const transceiver = pc
       .getTransceivers()
       .find((candidate) => candidate.receiver.track.kind === track.kind);
+
+    // Already sending on this m-line (e.g. screen share replacing the camera
+    // track): swap the track in place, no renegotiation needed.
+    if (transceiver?.sender.track) {
+      await transceiver.sender.replaceTrack(track);
+      return;
+    }
+
     if (!transceiver) {
       pc.addTrack(track);
-    } else {
+      requestNegotiation();
+      return;
+    }
+
+    // Transceiver exists but is not sending yet (created "recvonly" before the
+    // camera/mic was ready, which is the usual join order on desktop). The
+    // direction must be upgraded BEFORE replaceTrack: browsers reject
+    // replaceTrack on a recvonly transceiver. If the direction cannot be
+    // upgraded on an already-associated transceiver, fall back to addTrack(),
+    // which allocates a fresh send-capable transceiver and renegotiates.
+    try {
+      if (transceiver.direction !== "sendrecv") {
+        transceiver.direction = "sendrecv";
+      }
       await transceiver.sender.replaceTrack(track);
-      transceiver.direction = "sendrecv";
+    } catch (error) {
+      console.warn(
+        "[WebRTC] Could not reuse transceiver, adding a new track:",
+        error.message
+      );
+      pc.addTrack(track);
     }
-    if (myId < peerId) {
-      await createOffer();
-    } else {
-      socket.emit("webrtc-signal", {
-        meetingId,
-        targetId: peerId,
-        signal: { type: "ice-restart-request" },
-      });
-    }
+    requestNegotiation();
   }
 
   return { pc, close, handleSignal, maybeCreateOffer, addLocalTrack };
