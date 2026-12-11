@@ -9,8 +9,6 @@ import {
   CopyIcon,
   UsersIcon,
   CheckIcon,
-  MaximizeIcon,
-  MinimizeIcon,
 } from "./icons";
 
 /**
@@ -309,20 +307,6 @@ export default function MeetingStage({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      onClick={() => void toggleFullscreen()}
-                      className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-slate-600/70 bg-[#101624]/90 px-3 py-1.5 text-xs font-semibold text-slate-100 shadow-md backdrop-blur-md transition hover:border-slate-400 hover:bg-[#1A2437]"
-                      title={isFullscreen ? "Exit full screen (F)" : "View screen share in full screen (F)"}
-                      aria-label={isFullscreen ? "Exit full screen" : "View screen share in full screen"}
-                    >
-                      {isFullscreen ? (
-                        <MinimizeIcon className="w-4 h-4" />
-                      ) : (
-                        <MaximizeIcon className="w-4 h-4" />
-                      )}
-                      <span>{isFullscreen ? "Exit full screen" : "Full screen"}</span>
-                    </button>
-
                     {screenSharer.isLocal && (
                       <button
                         onClick={onStopScreenShare}
