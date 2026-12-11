@@ -12,6 +12,20 @@ import MeetingMoreMenu from "./MeetingMoreMenu";
 import MeetingToast from "./MeetingToast";
 import { api } from "@/lib/api";
 
+// The backend sets the actual deactivation deadline (deactivateAt) when
+// the host ends a meeting — a 3-minute grace window after which the room
+// is deactivated. Duration copy derives from that window instead of a
+// hardcoded value, so the text always matches the real countdown.
+function deactivationDurationText(details) {
+  const startMs = Date.parse(details?.serverNow);
+  const endMs = Date.parse(details?.deactivateAt);
+  if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs) {
+    const minutes = Math.max(1, Math.round((endMs - startMs) / 60000));
+    return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  }
+  return "3 minutes";
+}
+
 export default function MeetingRoom({
   meetingId,
   name,
@@ -47,6 +61,7 @@ export default function MeetingRoom({
   const [authoritativeNowMs, setAuthoritativeNowMs] = useState(null);
   const lifecycleClockRef = useRef({ serverNowMs: null, receivedAt: 0 });
   const deactivationRedirectRef = useRef(false);
+  const endingRedirectRef = useRef(false);
   const onLeaveRef = useRef(onLeave);
   const timeLimitLeaveTimerRef = useRef(null);
 
@@ -79,7 +94,7 @@ export default function MeetingRoom({
     syncMeetingLifecycle({ ...details, status: "ending" });
     setTranslationEnabled(false);
     setToast({
-      message: "The host has ended this meeting. This room will be deactivated in 5 minutes.",
+      message: `The host has ended this meeting. This room will be deactivated in ${deactivationDurationText(details)}.`,
       type: "warning",
       duration: 8000,
     });
@@ -203,6 +218,16 @@ export default function MeetingRoom({
     }, 1000);
     return () => window.clearInterval(interval);
   }, [meetingLifecycle.status]);
+
+  // The host lands on the dashboard as soon as the meeting is ended; the
+  // countdown overlay and grace window are for participants, who remain
+  // in the room until deactivation. Covers every path into "ending"
+  // (end button, socket broadcast, status poll, rejoining mid-grace).
+  useEffect(() => {
+    if (!isHost || meetingLifecycle.status !== "ending" || endingRedirectRef.current) return;
+    endingRedirectRef.current = true;
+    onLeaveRef.current?.();
+  }, [isHost, meetingLifecycle.status]);
 
   const deactivationRemaining = useMemo(() => {
     if (meetingLifecycle.status !== "ending" || !meetingLifecycle.deactivateAt) return null;
@@ -350,7 +375,7 @@ export default function MeetingRoom({
       syncMeetingLifecycle(lifecycle);
       setTranslationEnabled(false);
       setToast({
-        message: "The host has ended this meeting. This room will be deactivated in 5 minutes.",
+        message: `The host has ended this meeting. This room will be deactivated in ${deactivationDurationText(lifecycle)}.`,
         type: "warning",
         duration: 8000,
       });
@@ -570,7 +595,8 @@ export default function MeetingRoom({
             {meetingLifecycle.status === "ending" ? (
               <>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                  The host has ended this meeting. This room will be deactivated in 5 minutes.
+                  The host has ended this meeting. This room will be deactivated in{" "}
+                  {deactivationDurationText(meetingLifecycle)}.
                 </p>
                 <p className="mt-6 text-xs font-medium text-night-ink-3">
                   Room deactivation in
@@ -581,7 +607,8 @@ export default function MeetingRoom({
               </>
             ) : (
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                This meeting has been deactivated. Returning to the home page…
+                This meeting has been deactivated.{" "}
+                {isHost ? "Returning to your dashboard…" : "Returning to the home page…"}
               </p>
             )}
           </section>

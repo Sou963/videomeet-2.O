@@ -156,7 +156,9 @@ export default function MeetingPage() {
         serverNow={meeting?.serverNow}
         onLeave={(reason) => {
           clearMeetingAccessToken(meetingId);
-          router.push(reason === "deactivated" ? "/" : user?.id ? "/dashboard" : "/");
+          router.push(
+            user?.id && (reason !== "deactivated" || isHost) ? "/dashboard" : "/"
+          );
         }}
       />
     );
