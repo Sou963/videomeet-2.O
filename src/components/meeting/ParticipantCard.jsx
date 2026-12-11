@@ -23,6 +23,16 @@ export default function ParticipantCard({
     }
   }, []);
 
+  // Only show video when the remote stream really carries a video track.
+  // An audio-only stream with a stale "video: true" flag used to paint an
+  // empty black tile instead of the participant avatar.
+  const hasVideoTrack =
+    (participant.stream?.getVideoTracks?.().length ?? 0) > 0;
+  const hasVideo =
+    !!participant.stream &&
+    hasVideoTrack &&
+    (isScreenSharing || participant.video !== false);
+
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.srcObject = participant.stream || null;
@@ -43,17 +53,7 @@ export default function ParticipantCard({
       document.removeEventListener("pointerdown", resumeRemoteAudio);
       document.removeEventListener("touchend", resumeRemoteAudio);
     };
-  }, [participant.stream, resumeRemoteAudio]);
-
-  // Only render a video element when the remote stream really carries a video
-  // track. An audio-only stream with a stale "video: true" flag used to paint
-  // an empty black tile instead of the participant avatar.
-  const hasVideoTrack =
-    (participant.stream?.getVideoTracks?.().length ?? 0) > 0;
-  const hasVideo =
-    !!participant.stream &&
-    hasVideoTrack &&
-    (isScreenSharing || participant.video !== false);
+  }, [participant.stream, hasVideo, resumeRemoteAudio]);
   const hasAudio = participant.audio !== false;
 
   // Real audio activity detection using Web Audio API
@@ -70,15 +70,21 @@ export default function ParticipantCard({
       } ${compact ? "h-full aspect-video" : "h-full w-full"}`}
     >
       {/* ── Video feed or Avatar ─────────────────────────────────── */}
-      {hasVideo ? (
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className="h-full w-full object-cover"
-        />
-      ) : (
+      {/*
+        The <video> element is ALWAYS mounted (hidden while the avatar
+        shows) so it already carries the remote stream when video becomes
+        visible — e.g. a participant turning their camera back on reuses
+        the same track/stream object, and a conditionally-mounted element
+        would remount with no srcObject attached and stay black.
+      */}
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        className={hasVideo ? "h-full w-full object-cover" : "hidden"}
+      />
+      {!hasVideo && (
         <div className="flex h-full w-full min-h-[160px] flex-col items-center justify-center bg-night-surface">
           <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-night-raised text-2xl sm:text-3xl font-medium text-night-ink">
             {initial}

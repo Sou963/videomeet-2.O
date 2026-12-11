@@ -22,10 +22,12 @@ export default function SelfVideo({
     if (!video) return;
     video.srcObject = localStream || null;
     if (localStream) {
-      // Keep playback alive when the element is reused for a new stream.
+      // Keep playback alive when the element is reused for a new stream,
+      // and when the camera is toggled back on (same stream object, so
+      // localStream alone would not retrigger this effect).
       video.play().catch(() => {});
     }
-  }, [localStream]);
+  }, [localStream, cameraEnabled]);
 
   const isSpeaking = useAudioActivity(localStream, micEnabled);
   const initial = name ? name[0].toUpperCase() : "Y";
@@ -43,15 +45,24 @@ export default function SelfVideo({
       }`}
     >
       {/* ── Video Stream or Avatar ───────────────────────────────── */}
-      {cameraEnabled ? (
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className="h-full w-full object-cover scale-x-[-1]"
-        />
-      ) : (
+      {/*
+        Always mounted (hidden while the avatar shows): toggling the
+        camera back on reuses the same local stream object, and a
+        conditionally-mounted element would remount with no srcObject
+        attached, leaving a black self-preview.
+      */}
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        className={
+          cameraEnabled
+            ? "h-full w-full object-cover scale-x-[-1]"
+            : "hidden"
+        }
+      />
+      {!cameraEnabled && (
         <div className="flex h-full w-full min-h-[160px] flex-col items-center justify-center bg-night-surface">
           <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-night-raised text-2xl sm:text-3xl font-medium text-night-ink">
             {initial}

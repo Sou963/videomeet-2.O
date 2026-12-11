@@ -14,9 +14,35 @@ import { api } from "./api";
  * Fetch ICE server config from the backend.
  * TURN credentials are fetched per call so short-lived credentials can rotate.
  */
+// Optional TURN relay configured directly on the frontend (NEXT_PUBLIC_*).
+// The backend endpoint is the primary source (its credentials can rotate),
+// but deployments that only set these env vars previously got STUN-only
+// config — and STUN alone cannot connect peers behind restrictive NATs,
+// which shows up as a participant tile stuck on "Connecting video…".
+function envTurnServer() {
+  const urls = (process.env.NEXT_PUBLIC_TURN_URL || "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean);
+  if (urls.length === 0) return null;
+  return {
+    urls,
+    username: process.env.NEXT_PUBLIC_TURN_USERNAME || undefined,
+    password: process.env.NEXT_PUBLIC_TURN_PASSWORD || undefined,
+  };
+}
+
+function fallbackIceServers() {
+  return [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
+  ];
+}
+
 export async function getIceServers(meetingId) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
+  const envTurn = envTurnServer();
   try {
     const data = await api(
       `/webrtc/ice-servers?meetingId=${encodeURIComponent(meetingId)}`,
@@ -25,18 +51,18 @@ export async function getIceServers(meetingId) {
     if (!Array.isArray(data.iceServers) || data.iceServers.length === 0) {
       throw new Error("Backend returned no ICE servers");
     }
+    const iceServers = envTurn
+      ? [...data.iceServers, envTurn]
+      : data.iceServers;
     return {
-      iceServers: data.iceServers,
-      turnConfigured: Boolean(data.turnConfigured),
+      iceServers,
+      turnConfigured: Boolean(data.turnConfigured) || Boolean(envTurn),
     };
   } catch (error) {
     console.error("[WebRTC] Could not load backend ICE configuration:", error.message);
     return {
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun.cloudflare.com:3478" },
-      ],
-      turnConfigured: false,
+      iceServers: envTurn ? [envTurn, ...fallbackIceServers()] : fallbackIceServers(),
+      turnConfigured: Boolean(envTurn),
     };
   } finally {
     clearTimeout(timeout);
@@ -121,7 +147,14 @@ export function createPeer({
     if (track) {
       pc.addTrack(track, localStream);
     } else {
-      pc.addTransceiver(kind, { direction: "recvonly" });
+      // Pre-create a sendrecv transceiver even when we have no track yet.
+      // The m-line is then negotiated from the very first offer/answer, so
+      // when the camera/mic arrives later (toggle on, late permission) it
+      // can be attached with sender.replaceTrack() and starts flowing with
+      // NO renegotiation. A "recvonly" m-line instead forces a direction
+      // upgrade plus a fresh offer/answer round-trip, which browsers reject
+      // or drop in enough join orders to leave remote tiles black.
+      pc.addTransceiver(kind, { direction: "sendrecv" });
     }
   }
   // ── Handle incoming remote track ─────────────────────────────────
@@ -458,7 +491,10 @@ export function createPeer({
         socket.emit("webrtc-signal", {
           meetingId,
           targetId: peerId,
-          signal: answer,
+          // Emit the applied local description (same shape as offers), not
+          // the raw createAnswer() result, so the SDP that was actually
+          // negotiated is what crosses the signaling socket.
+          signal: pc.localDescription,
         });
       } else if (signal.type === "answer") {
         clearNegotiationFallback();
@@ -527,12 +563,14 @@ export function createPeer({
       return;
     }
 
-    // Transceiver exists but is not sending yet (created "recvonly" before the
-    // camera/mic was ready, which is the usual join order on desktop). The
-    // direction must be upgraded BEFORE replaceTrack: browsers reject
-    // replaceTrack on a recvonly transceiver. If the direction cannot be
-    // upgraded on an already-associated transceiver, fall back to addTrack(),
-    // which allocates a fresh send-capable transceiver and renegotiates.
+    // Transceiver exists but has no sender track yet. Because createPeer
+    // pre-creates "sendrecv" transceivers, this m-line was already negotiated
+    // sendrecv, so replaceTrack() attaches the camera/mic and the remote
+    // side starts receiving immediately — no renegotiation round-trip that
+    // could be dropped. (Setting direction before replaceTrack also covers
+    // any legacy recvonly transceiver.) If replaceTrack is still rejected,
+    // fall back to addTrack(), which allocates a fresh send-capable
+    // transceiver and renegotiates through the deterministic path.
     try {
       if (transceiver.direction !== "sendrecv") {
         transceiver.direction = "sendrecv";
@@ -544,8 +582,8 @@ export function createPeer({
         error.message
       );
       pc.addTrack(track);
+      requestNegotiation();
     }
-    requestNegotiation();
   }
 
   return { pc, close, handleSignal, maybeCreateOffer, addLocalTrack };
