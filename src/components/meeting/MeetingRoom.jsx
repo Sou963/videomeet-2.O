@@ -180,7 +180,7 @@ export default function MeetingRoom({
     try {
       const current = await api(`/meetings/${meetingId}/status`);
       syncMeetingLifecycle(current);
-      if (current.status === "ending") setTranslationEnabled(false);
+      if (["ending", "ended"].includes(current.status)) setTranslationEnabled(false);
       if (current.status === "deactivated") handleMeetingDeactivated(current);
     } catch (requestError) {
       if (![401, 403, 404].includes(requestError.status)) {
@@ -195,7 +195,7 @@ export default function MeetingRoom({
     }, 0);
     const interval = window.setInterval(
       refreshMeetingLifecycle,
-      meetingLifecycle.status === "ending" ? 1500 : 15000
+      ["ending", "ended"].includes(meetingLifecycle.status) ? 1500 : 15000
     );
     const onVisible = () => {
       if (document.visibilityState === "visible") void refreshMeetingLifecycle();
@@ -209,7 +209,7 @@ export default function MeetingRoom({
   }, [meetingId, meetingLifecycle.status, refreshMeetingLifecycle]);
 
   useEffect(() => {
-    if (meetingLifecycle.status !== "ending") return;
+    if (!["ending", "ended"].includes(meetingLifecycle.status)) return;
     const interval = window.setInterval(() => {
       const { serverNowMs, receivedAt } = lifecycleClockRef.current;
       if (Number.isFinite(serverNowMs)) {
@@ -224,13 +224,19 @@ export default function MeetingRoom({
   // in the room until deactivation. Covers every path into "ending"
   // (end button, socket broadcast, status poll, rejoining mid-grace).
   useEffect(() => {
-    if (!isHost || meetingLifecycle.status !== "ending" || endingRedirectRef.current) return;
+    if (
+      !isHost ||
+      !["ending", "ended", "deactivated"].includes(meetingLifecycle.status) ||
+      endingRedirectRef.current
+    ) {
+      return;
+    }
     endingRedirectRef.current = true;
     onLeaveRef.current?.();
   }, [isHost, meetingLifecycle.status]);
 
   const deactivationRemaining = useMemo(() => {
-    if (meetingLifecycle.status !== "ending" || !meetingLifecycle.deactivateAt) return null;
+    if (!["ending", "ended"].includes(meetingLifecycle.status) || !meetingLifecycle.deactivateAt) return null;
     const deadline = Date.parse(meetingLifecycle.deactivateAt);
     if (!Number.isFinite(deadline) || !Number.isFinite(authoritativeNowMs)) return null;
     return Math.max(0, Math.ceil((deadline - authoritativeNowMs) / 1000));
@@ -379,14 +385,21 @@ export default function MeetingRoom({
         type: "warning",
         duration: 8000,
       });
+      // The host initiated this, so leave for the dashboard right away on
+      // success — do not depend on the lifecycle status string round-
+      // tripping through state (the socket broadcast excludes the sender
+      // and the status poll is seconds behind).
+      if (isHost) {
+        onLeaveRef.current?.();
+      }
     } catch (requestError) {
       setError(requestError.message || "Could not end the meeting.");
     } finally {
       setEndingRequest(false);
     }
-  }, [endingRequest, meetingCanStartActivities, meetingId, setError, syncMeetingLifecycle]);
+  }, [endingRequest, isHost, meetingCanStartActivities, meetingId, setError, syncMeetingLifecycle]);
 
-  const meetingEnded = ["ending", "deactivated"].includes(meetingLifecycle.status);
+  const meetingEnded = ["ending", "ended", "deactivated"].includes(meetingLifecycle.status);
 
   // ── Sidebar Toggle Handler ───────────────────────────────────────
   const handleToggleSidebar = useCallback((tab) => {
@@ -592,7 +605,7 @@ export default function MeetingRoom({
             <h2 className="mt-4 text-xl font-bold text-white">
               {meetingLifecycle.status === "deactivated" ? "Meeting deactivated" : "Meeting ended"}
             </h2>
-            {meetingLifecycle.status === "ending" ? (
+            {meetingLifecycle.status !== "deactivated" ? (
               <>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">
                   The host has ended this meeting. This room will be deactivated in{" "}
