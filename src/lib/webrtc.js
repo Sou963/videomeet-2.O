@@ -161,6 +161,13 @@ export function createPeer({
   let lastRestartRequestAt = 0;
   let negotiationPending = false;
   let offerInProgress = false;
+  // Set when THIS side attached a brand-new track (camera/mic turned on
+  // after the peer connection was negotiated) and must therefore create
+  // the next offer itself, regardless of socket-ID order. Chrome does not
+  // signal an answerer's late sender track when the offerer re-offers:
+  // the answer stays "recvonly" with no SSRC and zero media flows (verified
+  // in loopback tests), while an offer from the track-owning side works.
+  let selfOfferPending = false;
   // Higher-ID peer retries until the lower-ID peer's offer arrives. A single
   // retry is not enough: if it fires while either side is still mid-negotiation
   // (have-local-offer), the request is dropped and the new track never sends.
@@ -383,6 +390,7 @@ export function createPeer({
     });
     if (pc.signalingState === "stable") {
       void flushNegotiation();
+      void flushSelfOffer();
     }
   };
 
@@ -432,6 +440,26 @@ export function createPeer({
     }
   }
 
+  // Offer created by the side that just attached a new track, whichever
+  // socket ID is lower. Used for late camera/mic attaches (see
+  // selfOfferPending above); the normal initial negotiation still uses
+  // the deterministic lower-ID offerer via flushNegotiation.
+  async function flushSelfOffer() {
+    if (!selfOfferPending || pc.signalingState !== "stable" || offerInProgress) {
+      return;
+    }
+    selfOfferPending = false;
+    const offerCreated = await createOffer();
+    if (!offerCreated && pc.signalingState !== "stable") {
+      selfOfferPending = true;
+    }
+  }
+
+  function requestSelfOffer() {
+    selfOfferPending = true;
+    void flushSelfOffer();
+  }
+
   function clearNegotiationFallback() {
     if (negotiationRetryTimer) {
       clearInterval(negotiationRetryTimer);
@@ -473,6 +501,10 @@ export function createPeer({
       return;
     }
     if (!socket.connected) return;
+    // We attached a new track ourselves and are about to offer; asking the
+    // peer to re-offer instead would not signal our sender track (and the
+    // resulting simultaneous offers are handled by glare rollback below).
+    if (selfOfferPending) return;
 
     const now = Date.now();
     if (now - lastNegotiationRequestAt >= 2000) {
@@ -506,6 +538,23 @@ export function createPeer({
         }
       } else if (signal.type === "offer") {
         clearNegotiationFallback();
+        if (pc.signalingState === "have-local-offer") {
+          // Glare: both sides offered at once (e.g. both toggled a track
+          // on). The higher socket ID is polite: roll back our offer,
+          // accept theirs, and re-offer our track change once stable.
+          // The lower ID is impolite: keep our offer, drop theirs; the
+          // polite side answers ours and re-offers its change afterwards.
+          if (myId < peerId) {
+            return;
+          }
+          try {
+            await pc.setLocalDescription({ type: "rollback" });
+          } catch (rollbackError) {
+            console.warn("[WebRTC] Rollback failed:", rollbackError.message);
+            return;
+          }
+          selfOfferPending = true;
+        }
         remoteDescriptionSet = false;
         await pc.setRemoteDescription(new RTCSessionDescription(signal));
         remoteDescriptionSet = true;
@@ -592,18 +641,23 @@ export function createPeer({
 
     if (!transceiver) {
       pc.addTrack(track);
-      requestNegotiation();
+      requestSelfOffer();
       return;
     }
 
-    // Transceiver exists but has no sender track yet. Because createPeer
-    // pre-creates "sendrecv" transceivers, this m-line was already negotiated
-    // sendrecv, so replaceTrack() attaches the camera/mic and the remote
-    // side starts receiving immediately — no renegotiation round-trip that
-    // could be dropped. (Setting direction before replaceTrack also covers
-    // any legacy recvonly transceiver.) If replaceTrack is still rejected,
-    // fall back to addTrack(), which allocates a fresh send-capable
-    // transceiver and renegotiates through the deterministic path.
+    // Transceiver exists but has no sender track yet (camera/mic turned on
+    // after this peer was negotiated). Attach the track, then let THIS
+    // side create the offer: when the offerer re-offers instead, Chrome
+    // keeps the answerer's answer at "recvonly" with no SSRC for this
+    // m-line and no media ever flows — the host sees a black tile even
+    // though ICE is connected. An offer from the attaching side signals
+    // the sender correctly in both roles (verified in loopback tests).
+    // (Setting direction before replaceTrack also covers any legacy
+    // recvonly transceiver.) If replaceTrack is still rejected, fall back
+    // to addTrack() with a fresh transceiver, still self-offered.
+    // Mark the self-offer pending BEFORE the async attach so the automatic
+    // onnegotiationneeded handler does not fire competing signals meanwhile.
+    selfOfferPending = true;
     try {
       if (transceiver.direction !== "sendrecv") {
         transceiver.direction = "sendrecv";
@@ -615,8 +669,8 @@ export function createPeer({
         error.message
       );
       pc.addTrack(track);
-      requestNegotiation();
     }
+    void flushSelfOffer();
   }
 
   return { pc, close, handleSignal, maybeCreateOffer, addLocalTrack };
