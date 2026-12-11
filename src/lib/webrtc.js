@@ -19,17 +19,48 @@ import { api } from "./api";
 // but deployments that only set these env vars previously got STUN-only
 // config — and STUN alone cannot connect peers behind restrictive NATs,
 // which shows up as a participant tile stuck on "Connecting video…".
+//
+// NOTE: the RTCIceServer dictionary member is `credential`, NOT `password`.
+// Passing `password` is silently ignored, and a turn(s) URL without both
+// username and credential makes `new RTCPeerConnection()` THROW
+// (InvalidAccessError) — which kills every peer connection. So: use the
+// correct member name, and only offer the env TURN server at all when both
+// the username and password env vars are actually set.
 function envTurnServer() {
   const urls = (process.env.NEXT_PUBLIC_TURN_URL || "")
     .split(",")
     .map((url) => url.trim())
     .filter(Boolean);
-  if (urls.length === 0) return null;
-  return {
-    urls,
-    username: process.env.NEXT_PUBLIC_TURN_USERNAME || undefined,
-    password: process.env.NEXT_PUBLIC_TURN_PASSWORD || undefined,
-  };
+  const username = process.env.NEXT_PUBLIC_TURN_USERNAME;
+  const credential = process.env.NEXT_PUBLIC_TURN_PASSWORD;
+  if (urls.length === 0 || !username || !credential) return null;
+  return { urls, username, credential };
+}
+
+// Drop any ICE server entry a browser would reject constructor-wide: a
+// turn:/turns: URL without username+credential throws in
+// `new RTCPeerConnection()`, taking down ALL peer connections (participants
+// stuck on "Waiting for ICE…"). STUN-only entries are always safe.
+function isUsableIceServer(server) {
+  if (!server || typeof server !== "object") return false;
+  const urls = Array.isArray(server.urls) ? server.urls : [server.urls];
+  const needsCredential = urls.some(
+    (url) => typeof url === "string" && /^turns?:/i.test(url)
+  );
+  if (!needsCredential) return urls.length > 0 && urls.every((url) => typeof url === "string" && url.length > 0);
+  // Accept either spelling from the backend, but only keep the entry if it
+  // carries both halves of the credential.
+  return Boolean(server.username) && Boolean(server.credential || server.password);
+}
+
+function sanitizeIceServers(servers) {
+  const usable = (servers || []).filter(isUsableIceServer);
+  // Normalize a backend that spelled it `password` so the browser accepts it.
+  return usable.map((server) =>
+    server.credential || !server.password
+      ? server
+      : { ...server, credential: server.password }
+  );
 }
 
 function fallbackIceServers() {
@@ -51,17 +82,19 @@ export async function getIceServers(meetingId) {
     if (!Array.isArray(data.iceServers) || data.iceServers.length === 0) {
       throw new Error("Backend returned no ICE servers");
     }
-    const iceServers = envTurn
-      ? [...data.iceServers, envTurn]
-      : data.iceServers;
+    const iceServers = sanitizeIceServers(
+      envTurn ? [...data.iceServers, envTurn] : data.iceServers
+    );
     return {
-      iceServers,
+      iceServers: iceServers.length ? iceServers : fallbackIceServers(),
       turnConfigured: Boolean(data.turnConfigured) || Boolean(envTurn),
     };
   } catch (error) {
     console.error("[WebRTC] Could not load backend ICE configuration:", error.message);
     return {
-      iceServers: envTurn ? [envTurn, ...fallbackIceServers()] : fallbackIceServers(),
+      iceServers: sanitizeIceServers(
+        envTurn ? [envTurn, ...fallbackIceServers()] : fallbackIceServers()
+      ),
       turnConfigured: Boolean(envTurn),
     };
   } finally {
