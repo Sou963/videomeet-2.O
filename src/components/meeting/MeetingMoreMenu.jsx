@@ -139,7 +139,7 @@ export default function MeetingMoreMenu({
           >
             <h3 id="end-meeting-title" className="text-base font-bold text-white">End meeting for everyone?</h3>
             <p id="end-meeting-description" className="mt-2 text-xs leading-relaxed text-slate-400">
-              Participants will be notified, new activity and joins will stop, and this room will deactivate in three minutes. You will be returned to your dashboard.
+              Participants will be notified, new activity and joins will stop, and this room will deactivate in one minute. You will be returned to your dashboard.
             </p>
             <div className="mt-6 flex justify-end gap-2">
               <button

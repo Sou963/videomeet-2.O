@@ -12,18 +12,29 @@ import MeetingMoreMenu from "./MeetingMoreMenu";
 import MeetingToast from "./MeetingToast";
 import { api } from "@/lib/api";
 
-// The backend sets the actual deactivation deadline (deactivateAt) when
-// the host ends a meeting — a 3-minute grace window after which the room
-// is deactivated. Duration copy derives from that window instead of a
-// hardcoded value, so the text always matches the real countdown.
+// When the host ends a meeting, the room goes inactive after a 1-minute
+// grace window: the backend sets a deactivation deadline (deactivateAt),
+// and the effective deadline used for the countdown is capped at 60s from
+// the moment the meeting entered "ending" (see effectiveDeactivateAtRef
+// in MeetingRoom). If the backend deadline is sooner, it wins. Duration
+// copy follows the same effective window so text matches the countdown.
+const DEACTIVATION_GRACE_MS = 60000;
+
 function deactivationDurationText(details) {
   const startMs = Date.parse(details?.serverNow);
   const endMs = Date.parse(details?.deactivateAt);
   if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs) {
-    const minutes = Math.max(1, Math.round((endMs - startMs) / 60000));
-    return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+    const effectiveSeconds = Math.min(
+      DEACTIVATION_GRACE_MS / 1000,
+      Math.round((endMs - startMs) / 1000)
+    );
+    if (effectiveSeconds < 60) {
+      const seconds = Math.max(1, effectiveSeconds);
+      return `${seconds} second${seconds === 1 ? "" : "s"}`;
+    }
+    return "1 minute";
   }
-  return "3 minutes";
+  return "1 minute";
 }
 
 export default function MeetingRoom({
@@ -62,6 +73,7 @@ export default function MeetingRoom({
   const lifecycleClockRef = useRef({ serverNowMs: null, receivedAt: 0 });
   const deactivationRedirectRef = useRef(false);
   const endingRedirectRef = useRef(false);
+  const effectiveDeactivateAtRef = useRef(null);
   const onLeaveRef = useRef(onLeave);
   const timeLimitLeaveTimerRef = useRef(null);
 
@@ -235,12 +247,44 @@ export default function MeetingRoom({
     onLeaveRef.current?.();
   }, [isHost, meetingLifecycle.status]);
 
+  // Capture the effective deactivation deadline ONCE when the meeting
+  // first enters the ending state: the sooner of the backend deadline and
+  // 60s after the meeting ended, so the room goes inactive within a
+  // 1-minute grace window even if the backend window is longer. Captured
+  // in a ref because later status polls refresh serverNow and must not
+  // push the deadline forward.
+  useEffect(() => {
+    if (!["ending", "ended"].includes(meetingLifecycle.status)) return;
+    if (effectiveDeactivateAtRef.current !== null) return;
+    const backendDeadlineMs = Date.parse(meetingLifecycle.deactivateAt);
+    const endedAtMs = Date.parse(meetingLifecycle.serverNow);
+    const candidates = [];
+    if (Number.isFinite(backendDeadlineMs)) candidates.push(backendDeadlineMs);
+    if (Number.isFinite(endedAtMs)) candidates.push(endedAtMs + DEACTIVATION_GRACE_MS);
+    if (candidates.length) {
+      effectiveDeactivateAtRef.current = Math.min(...candidates);
+    }
+  }, [meetingLifecycle.status, meetingLifecycle.deactivateAt, meetingLifecycle.serverNow]);
+
   const deactivationRemaining = useMemo(() => {
-    if (!["ending", "ended"].includes(meetingLifecycle.status) || !meetingLifecycle.deactivateAt) return null;
-    const deadline = Date.parse(meetingLifecycle.deactivateAt);
+    if (!["ending", "ended"].includes(meetingLifecycle.status)) return null;
+    const deadline =
+      effectiveDeactivateAtRef.current ?? Date.parse(meetingLifecycle.deactivateAt);
     if (!Number.isFinite(deadline) || !Number.isFinite(authoritativeNowMs)) return null;
     return Math.max(0, Math.ceil((deadline - authoritativeNowMs) / 1000));
   }, [authoritativeNowMs, meetingLifecycle]);
+
+  // When the effective (1-minute-capped) deadline passes, transition
+  // locally to the deactivated state even if the backend deadline is
+  // still ahead; the backend's own deactivated event remains a backstop.
+  useEffect(() => {
+    if (!["ending", "ended"].includes(meetingLifecycle.status)) return;
+    const deadline = effectiveDeactivateAtRef.current;
+    if (deadline === null || !Number.isFinite(authoritativeNowMs)) return;
+    if (authoritativeNowMs >= deadline) {
+      handleMeetingDeactivated(meetingLifecycle);
+    }
+  }, [authoritativeNowMs, handleMeetingDeactivated, meetingLifecycle]);
 
   const deactivationCountdown = useMemo(() => {
     if (deactivationRemaining === null) return "--:--";
