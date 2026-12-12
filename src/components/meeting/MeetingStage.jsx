@@ -5,7 +5,6 @@ import ParticipantGrid from "./ParticipantGrid";
 import ParticipantCard from "./ParticipantCard";
 import SelfVideo from "./SelfVideo";
 import {
-  ScreenShareIcon,
   CopyIcon,
   UsersIcon,
   CheckIcon,
@@ -268,10 +267,13 @@ export default function MeetingStage({
           meetingId={meetingId}
         />
       ) : (
-        /* ── Speaker Focus / Screen Share Mode ──────────────────── */
-        <div className="relative flex flex-col h-full w-full p-2 sm:p-4 gap-3">
+        /* ── Speaker Focus / Screen Share Mode ────────────────────
+           Google Meet-style layout: the shared screen (or active speaker)
+           takes the large left stage, participants stack in a vertical
+           tile column on the right. */
+        <div className="relative flex h-full w-full p-2 sm:p-4 gap-3">
           {/* Main Focus Stage (Dominant) */}
-          <div className="relative flex-1 min-h-0 w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-[#101624] shadow-2xl">
+          <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-[#101624] shadow-2xl">
             {screenSharer ? (
               /* Screen Share View */
               <div
@@ -297,25 +299,23 @@ export default function MeetingStage({
                   />
                 )}
 
-                {/* Top Overlay Banner */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-3 pointer-events-none">
-                  <div className="flex min-w-0 items-center gap-2 rounded-xl border border-emerald-500/40 bg-[#080B14]/85 px-3 py-1.5 text-xs font-medium text-emerald-300 shadow-lg backdrop-blur-md">
-                    <ScreenShareIcon className="w-4 h-4 shrink-0 text-emerald-400" />
-                    <span className="truncate">
-                      {screenSharer.name} is sharing their screen
+                {/* Presenter pill (top-right, Google Meet style) */}
+                <div className="absolute top-3 right-3 flex items-center gap-2 pointer-events-none">
+                  <div className="flex min-w-0 items-center gap-2 rounded-full bg-[#080B14]/85 py-1.5 pl-1.5 pr-3 text-xs font-medium text-slate-100 shadow-lg backdrop-blur-md">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/25 text-[11px] font-semibold text-[#7DD3FC]">
+                      {(screenSharer.name || "P").charAt(0).toUpperCase()}
                     </span>
+                    <span className="truncate">{screenSharer.name} (Presenting)</span>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    {screenSharer.isLocal && (
-                      <button
-                        onClick={onStopScreenShare}
-                        className="pointer-events-auto rounded-xl bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-red-500"
-                      >
-                        Stop Sharing
-                      </button>
-                    )}
-                  </div>
+                  {screenSharer.isLocal && (
+                    <button
+                      onClick={onStopScreenShare}
+                      className="pointer-events-auto shrink-0 rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md transition hover:bg-red-500"
+                    >
+                      Stop Sharing
+                    </button>
+                  )}
                 </div>
               </div>
             ) : activeFocus ? (
@@ -343,10 +343,12 @@ export default function MeetingStage({
             )}
           </div>
 
-          {/* Smaller Participant Strip at bottom */}
-          <div className="flex items-center gap-3 h-28 sm:h-36 shrink-0 overflow-x-auto pb-1 px-1">
-            {/* Local Video Thumbnail */}
-            <div className="h-full aspect-video shrink-0">
+          {/* Participant column on the right (presenter included while
+              sharing, like Google Meet); tiles stretch to fill the column
+              and the column scrolls when there are many participants. */}
+          <div className="flex w-36 sm:w-52 lg:w-60 shrink-0 flex-col gap-3 overflow-y-auto">
+            {/* Local Video Tile */}
+            <div className="w-full min-h-[120px] flex-1">
               <SelfVideo
                 localStream={localStream}
                 name={localName}
@@ -359,11 +361,11 @@ export default function MeetingStage({
               />
             </div>
 
-            {/* Remote Participant Thumbnails */}
+            {/* Remote Participant Tiles */}
             {remoteParticipants
               .filter((p) => !activeFocus || p.peerId !== activeFocus.peerId || screenSharer)
               .map((p) => (
-                <div key={p.peerId} className="h-full aspect-video shrink-0">
+                <div key={p.peerId} className="w-full min-h-[120px] flex-1">
                   <ParticipantCard
                     participant={p}
                     isHost={p.role === "host"}
