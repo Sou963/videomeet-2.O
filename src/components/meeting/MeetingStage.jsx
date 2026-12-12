@@ -269,9 +269,10 @@ export default function MeetingStage({
       ) : (
         /* ── Speaker Focus / Screen Share Mode ────────────────────
            Google Meet-style layout: the shared screen (or active speaker)
-           takes the large left stage, participants stack in a vertical
-           tile column on the right. */
-        <div className="relative flex h-full w-full p-2 sm:p-4 gap-3">
+           takes the large stage, participants stack in a tile column on
+           the right on tablets/desktop. On phones the stage goes on top
+           (big) with a horizontal participant strip along the bottom. */
+        <div className="relative flex flex-col sm:flex-row h-full w-full p-2 sm:p-4 gap-2 sm:gap-3">
           {/* Main Focus Stage (Dominant) */}
           <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-[#101624] shadow-2xl">
             {screenSharer ? (
@@ -343,12 +344,14 @@ export default function MeetingStage({
             )}
           </div>
 
-          {/* Participant column on the right (presenter included while
-              sharing, like Google Meet); tiles stretch to fill the column
-              and the column scrolls when there are many participants. */}
-          <div className="flex w-36 sm:w-52 lg:w-60 shrink-0 flex-col gap-3 overflow-y-auto">
+          {/* Participants: right column on tablets/desktop (presenter
+              included while sharing, like Google Meet; tiles stretch to
+              fill it), horizontal strip at the bottom on phones so the
+              shared screen stays big on top. Names sit at each tile's
+              bottom edge in both layouts. */}
+          <div className="flex h-28 min-[420px]:h-32 shrink-0 flex-row gap-2 overflow-x-auto pb-1 sm:pb-0 sm:h-auto sm:w-52 lg:w-60 sm:flex-col sm:gap-3 sm:overflow-y-auto sm:overflow-x-hidden">
             {/* Local Video Tile */}
-            <div className="w-full min-h-[120px] flex-1">
+            <div className="aspect-video h-full shrink-0 sm:aspect-auto sm:h-auto sm:min-h-[120px] sm:w-full sm:flex-1">
               <SelfVideo
                 localStream={localStream}
                 name={localName}
@@ -365,7 +368,7 @@ export default function MeetingStage({
             {remoteParticipants
               .filter((p) => !activeFocus || p.peerId !== activeFocus.peerId || screenSharer)
               .map((p) => (
-                <div key={p.peerId} className="w-full min-h-[120px] flex-1">
+                <div key={p.peerId} className="aspect-video h-full shrink-0 sm:aspect-auto sm:h-auto sm:min-h-[120px] sm:w-full sm:flex-1">
                   <ParticipantCard
                     participant={p}
                     isHost={p.role === "host"}
