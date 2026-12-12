@@ -20,22 +20,15 @@ export default function BrandLogo({
   const content = (
     <div className={`flex items-center gap-2.5 select-none ${className}`}>
       <div
-        className={`flex ${sizeClasses.mark} items-center justify-center bg-[linear-gradient(140deg,#38BDF8_0%,#0EA5E9_55%,#0284C7_100%)] shadow-md shadow-sky-500/30`}
+        className={`overflow-hidden ${sizeClasses.mark} shadow-md shadow-sky-500/30`}
       >
-        <svg
-          viewBox="0 0 24 24"
-          className={sizeClasses.icon}
-          fill="white"
-          aria-hidden="true"
-        >
-          <rect x="2.5" y="7" width="11.5" height="10" rx="2.5" />
-          <path
-            d="M15.5 10 21 7.3v9.4l-5.5-2.7z"
-            stroke="white"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-        </svg>
+        {/* eslint-disable-next-line @next/next/no-img-element -- tiny brand mark */}
+        <img
+          src="/logo.png"
+          alt=""
+          draggable={false}
+          className="h-full w-full object-cover"
+        />
       </div>
 
       <span
