@@ -15,12 +15,33 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
   // before socketRef.current exists; poll briefly until it appears instead
   // of giving up — otherwise this panel would never receive messages.
   useEffect(() => {
+    // Merge history with any live messages that arrived while the fetch
+    // was in flight (instead of replacing state): a participant's first
+    // message sent during this window was previously wiped out when the
+    // history response landed. Dedupe by _id covers the opposite race
+    // (message present in both history and the live broadcast).
     api(`/meetings/${meetingId}/messages`)
-      .then(({ messages: msgs }) => setMessages(msgs || []))
+      .then(({ messages: msgs }) => {
+        const history = msgs || [];
+        setMessages((prev) => {
+          if (prev.length === 0) return history;
+          const seen = new Set(history.map((m) => m._id).filter(Boolean));
+          const merged = [...history];
+          for (const live of prev) {
+            if (!live._id || !seen.has(live._id)) merged.push(live);
+          }
+          return merged.sort(
+            (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0)
+          );
+        });
+      })
       .catch(() => {});
 
     function onChatMessage(msg) {
-      setMessages((prev) => [...prev, msg]);
+      setMessages((prev) => {
+        if (msg._id && prev.some((m) => m._id === msg._id)) return prev;
+        return [...prev, msg];
+      });
     }
 
     let attachedSocket = null;
