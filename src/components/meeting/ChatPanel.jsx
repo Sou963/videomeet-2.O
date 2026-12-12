@@ -7,30 +7,44 @@ import { SendIcon, ChatIcon } from "./icons";
 export default function ChatPanel({ meetingId, name, socketRef, disabled = false }) {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
+  const [sendError, setSendError] = useState("");
   const bottomRef = useRef(null);
-  const listenerAttached = useRef(false);
 
-  // Load existing messages + attach socket listener
+  // Load existing messages + attach socket listener. The socket is created
+  // asynchronously (after camera/mic acquisition), so ChatPanel may mount
+  // before socketRef.current exists; poll briefly until it appears instead
+  // of giving up — otherwise this panel would never receive messages.
   useEffect(() => {
     api(`/meetings/${meetingId}/messages`)
       .then(({ messages: msgs }) => setMessages(msgs || []))
       .catch(() => {});
 
-    const socket = socketRef?.current;
-    if (!socket) return;
-
     function onChatMessage(msg) {
       setMessages((prev) => [...prev, msg]);
     }
 
-    if (!listenerAttached.current) {
+    let attachedSocket = null;
+    let interval = null;
+
+    const attach = () => {
+      const socket = socketRef?.current;
+      if (!socket || attachedSocket) return;
       socket.on("chat-message", onChatMessage);
-      listenerAttached.current = true;
+      attachedSocket = socket;
+      if (interval) {
+        clearInterval(interval);
+        interval = null;
+      }
+    };
+
+    attach();
+    if (!attachedSocket) {
+      interval = setInterval(attach, 300);
     }
 
     return () => {
-      socket.off("chat-message", onChatMessage);
-      listenerAttached.current = false;
+      if (interval) clearInterval(interval);
+      attachedSocket?.off("chat-message", onChatMessage);
     };
   }, [meetingId, socketRef]);
 
@@ -42,13 +56,26 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
   function send(e) {
     e.preventDefault();
     const trimmed = text.trim();
-    if (!trimmed || disabled || !socketRef?.current?.connected) return;
-    socketRef.current.emit("chat-message", {
-      meetingId,
-      message: trimmed,
-      name,
-    });
-    setText("");
+    const socket = socketRef?.current;
+    if (!trimmed || disabled || !socket?.connected) return;
+    // Clear the input only once the server confirms delivery; on failure
+    // keep the text and show why, instead of silently losing the message.
+    socket.emit(
+      "chat-message",
+      {
+        meetingId,
+        message: trimmed,
+        name,
+      },
+      (ack) => {
+        if (ack?.ok) {
+          setText("");
+          setSendError("");
+        } else {
+          setSendError(ack?.error || "Message could not be sent. Please retry.");
+        }
+      }
+    );
   }
 
   return (
@@ -104,13 +131,21 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
       </div>
 
       {/* ── Message Input ────────────────────────────────────────── */}
+      {sendError && (
+        <p role="alert" className="border-t border-red-500/30 bg-red-950/40 px-3 py-2 text-[11px] text-red-300">
+          {sendError}
+        </p>
+      )}
       <form
         onSubmit={send}
         className="flex gap-2 border-t border-slate-800/80 p-3 bg-[#101624]/60"
       >
         <input
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            if (sendError) setSendError("");
+          }}
           disabled={disabled}
           className="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-[#151D2E] px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-[#0EA5E9]"
           placeholder={disabled ? "Meeting has ended" : "Send a message to everyone…"}
