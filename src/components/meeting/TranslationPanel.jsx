@@ -51,7 +51,7 @@ export default function TranslationPanel({
             className={`shrink-0 rounded-xl px-3 py-2 text-xs font-semibold transition ${
               enabled
                 ? "border border-red-500/30 bg-red-500/15 text-red-300 hover:bg-red-500/25"
-                : "bg-[#6366F1] text-white shadow-sm shadow-indigo-500/20 hover:bg-indigo-600"
+                : "bg-[#0EA5E9] text-white shadow-sm shadow-sky-500/20 hover:bg-[#0284C7]"
             }`}
           >
             {enabled ? "Disable Translation" : "Enable Translation"}

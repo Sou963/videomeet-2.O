@@ -149,9 +149,9 @@ export default function ParticipantCard({
             {/* Speaking audio wave animation */}
             {isSpeaking && (
               <span className="flex items-end gap-0.5 h-3">
-                <span className="w-0.5 bg-[#6366F1] rounded-full animate-[hudWave_0.7s_ease-in-out_infinite] h-2" />
-                <span className="w-0.5 bg-[#6366F1] rounded-full animate-[hudWave_0.5s_ease-in-out_infinite] h-3" />
-                <span className="w-0.5 bg-[#6366F1] rounded-full animate-[hudWave_0.9s_ease-in-out_infinite] h-1.5" />
+                <span className="w-0.5 bg-[#0EA5E9] rounded-full animate-[hudWave_0.7s_ease-in-out_infinite] h-2" />
+                <span className="w-0.5 bg-[#0EA5E9] rounded-full animate-[hudWave_0.5s_ease-in-out_infinite] h-3" />
+                <span className="w-0.5 bg-[#0EA5E9] rounded-full animate-[hudWave_0.9s_ease-in-out_infinite] h-1.5" />
               </span>
             )}
           </div>

@@ -14,9 +14,10 @@
   --color-ink: #111827;
   --color-ink-2: #4b5565;
   --color-ink-3: #6b7487;
-  --color-brand: #2f5fd0;
-  --color-brand-hover: #264fb0;
-  --color-brand-soft: #5b7cf0;
+  /* Brand accent = logo blue (sky ramp from the logo gradient). */
+  --color-brand: #0ea5e9;
+  --color-brand-hover: #0284c7;
+  --color-brand-soft: #38bdf8;
 
   --color-night: #0b0d14;
   --color-night-surface: #11141c;

@@ -91,7 +91,7 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
               <div
                 className={`rounded-2xl px-3.5 py-2.5 max-w-[85%] text-xs leading-relaxed break-words shadow-sm ${
                   isMe
-                    ? "bg-[#6366F1] text-white"
+                    ? "bg-[#0EA5E9] text-white"
                     : "bg-[#1A2437] text-slate-200 border border-slate-700/60"
                 }`}
               >
@@ -112,14 +112,14 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
           value={text}
           onChange={(e) => setText(e.target.value)}
           disabled={disabled}
-          className="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-[#151D2E] px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-[#6366F1]"
+          className="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-[#151D2E] px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-[#0EA5E9]"
           placeholder={disabled ? "Meeting has ended" : "Send a message to everyone…"}
           maxLength={1500}
         />
         <button
           type="submit"
           disabled={disabled || !text.trim()}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6366F1] text-white transition hover:bg-indigo-600 disabled:opacity-40 shrink-0"
+          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0EA5E9] text-white transition hover:bg-[#0284C7] disabled:opacity-40 shrink-0"
           title="Send"
         >
           <SendIcon className="w-3.5 h-3.5" />

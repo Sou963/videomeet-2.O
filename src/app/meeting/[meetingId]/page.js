@@ -167,7 +167,7 @@ export default function MeetingPage() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#080B14] p-4 text-[#F8FAFC] select-none">
       {/* Background radial gradient */}
-      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-[#6366F1]/10 blur-[140px]" />
+      <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-[#0EA5E9]/10 blur-[140px]" />
       <div className="pointer-events-none absolute bottom-0 right-10 h-80 w-80 rounded-full bg-[#38BDF8]/10 blur-[130px]" />
 
       {/* Top Header Bar */}
@@ -190,7 +190,7 @@ export default function MeetingPage() {
             <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
               ["inactive", "ended", "ending", "deactivated"].includes(meeting?.status)
                 ? "border-red-500/30 bg-red-500/10 text-red-300"
-                : "border-indigo-500/30 bg-indigo-500/10 text-[#38BDF8]"
+                : "border-sky-500/30 bg-sky-500/10 text-[#38BDF8]"
             }`}>
               <span>
                 {["inactive", "ended", "ending", "deactivated"].includes(meeting?.status)
@@ -225,7 +225,7 @@ export default function MeetingPage() {
           <div className="lg:col-span-7">
             <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-slate-800 bg-[#080B14] shadow-xl">
               <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#151D2E] to-[#101624]">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#6366F1] to-[#38BDF8] text-3xl font-bold text-white shadow-lg shadow-[#6366F1]/20">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#0EA5E9] to-[#38BDF8] text-3xl font-bold text-white shadow-lg shadow-[#0EA5E9]/20">
                   {(user?.name || displayName || "U")[0].toUpperCase()}
                 </div>
                 <p className="mt-3 text-xs text-slate-400">
@@ -289,7 +289,7 @@ export default function MeetingPage() {
                     maxLength={60}
                     autoComplete="name"
                     placeholder="Enter your name"
-                    className="h-12 w-full rounded-2xl border border-slate-700 bg-[#151D2E] px-4 text-sm font-medium text-white placeholder-slate-500 outline-none transition focus:border-[#6366F1]"
+                    className="h-12 w-full rounded-2xl border border-slate-700 bg-[#151D2E] px-4 text-sm font-medium text-white placeholder-slate-500 outline-none transition focus:border-[#0EA5E9]"
                   />
                 </div>
               )}
@@ -304,7 +304,7 @@ export default function MeetingPage() {
                     onChange={(event) => setPassword(event.target.value)}
                     type="password"
                     placeholder="Enter meeting password"
-                    className="h-12 w-full rounded-2xl border border-slate-700 bg-[#151D2E] px-4 text-sm font-medium text-white placeholder-slate-500 outline-none transition focus:border-[#6366F1]"
+                    className="h-12 w-full rounded-2xl border border-slate-700 bg-[#151D2E] px-4 text-sm font-medium text-white placeholder-slate-500 outline-none transition focus:border-[#0EA5E9]"
                   />
                 </div>
               )}
@@ -329,7 +329,7 @@ export default function MeetingPage() {
                   !["active", "scheduled"].includes(meeting.status)
                 }
                 onClick={join}
-                className="flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-[#6366F1] font-bold text-white shadow-xl shadow-[#6366F1]/25 transition hover:bg-indigo-600 active:scale-[0.98] disabled:opacity-50"
+                className="flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-[#0EA5E9] font-bold text-white shadow-xl shadow-[#0EA5E9]/25 transition hover:bg-[#0284C7] active:scale-[0.98] disabled:opacity-50"
               >
                 <span>{joining ? "Entering room…" : "Join Meeting"}</span>
               </button>

@@ -84,7 +84,7 @@ export default function FileSharingPanel({
           type="file"
           disabled={disabled || remoteParticipants.length === 0}
           onChange={(event) => setSelectedFile(event.target.files?.[0] || null)}
-          className="block w-full text-[11px] text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-[#6366F1] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-indigo-600 disabled:opacity-50"
+          className="block w-full text-[11px] text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0EA5E9] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-[#0284C7] disabled:opacity-50"
         />
 
         {selectedFile && (
@@ -99,7 +99,7 @@ export default function FileSharingPanel({
             value={recipientId}
             onChange={(event) => setRecipientId(event.target.value)}
             disabled={disabled || remoteParticipants.length === 0}
-            className="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-[#101624] px-3 py-2 text-[11px] text-white outline-none focus:border-[#6366F1] disabled:opacity-50"
+            className="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-[#101624] px-3 py-2 text-[11px] text-white outline-none focus:border-[#0EA5E9] disabled:opacity-50"
           >
             <option value="all">All participants</option>
             {remoteParticipants.map((participant) => (
@@ -111,7 +111,7 @@ export default function FileSharingPanel({
           <button
             type="submit"
             disabled={disabled || !selectedFile || remoteParticipants.length === 0}
-            className="shrink-0 rounded-xl bg-[#6366F1] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="shrink-0 rounded-xl bg-[#0EA5E9] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#0284C7] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Share
           </button>
@@ -168,7 +168,7 @@ export default function FileSharingPanel({
             return (
               <article key={transfer.transferId} className="rounded-2xl border border-slate-800/80 bg-[#101624]/70 p-3">
                 <div className="flex items-start gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#6366F1]/10 text-[#A5B4FC]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0EA5E9]/10 text-[#7DD3FC]">
                     <FileIcon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">

@@ -159,7 +159,7 @@ export default function MeetingHeader({
           onClick={() => onToggleSidebar("people")}
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
             activeSidebarTab === "people"
-              ? "border-[#6366F1]/50 bg-[#6366F1]/15 text-[#F8FAFC]"
+              ? "border-[#0EA5E9]/50 bg-[#0EA5E9]/15 text-[#F8FAFC]"
               : "border-slate-800 bg-[#101624] text-slate-300 hover:border-slate-700"
           }`}
           title="Participants"

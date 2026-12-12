@@ -82,7 +82,7 @@ export default function MeetingControls({
           disabled={meetingEnded}
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
             isScreenSharing
-              ? "bg-[#6366F1] text-white shadow-lg shadow-[#6366F1]/40"
+              ? "bg-[#0EA5E9] text-white shadow-lg shadow-[#0EA5E9]/40"
               : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
           }`}
           title={isScreenSharing ? "Stop Sharing Screen" : "Share Screen"}
@@ -128,7 +128,7 @@ export default function MeetingControls({
           onClick={() => onToggleSidebar("people")}
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
             activeSidebarTab === "people"
-              ? "bg-[#6366F1] text-white shadow-lg shadow-[#6366F1]/30"
+              ? "bg-[#0EA5E9] text-white shadow-lg shadow-[#0EA5E9]/30"
               : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
           }`}
           title="Participants (P)"
@@ -142,7 +142,7 @@ export default function MeetingControls({
           onClick={() => onToggleSidebar("chat")}
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
             activeSidebarTab === "chat"
-              ? "bg-[#6366F1] text-white shadow-lg shadow-[#6366F1]/30"
+              ? "bg-[#0EA5E9] text-white shadow-lg shadow-[#0EA5E9]/30"
               : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
           }`}
           title="In-call Chat (C)"
