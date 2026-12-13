@@ -149,13 +149,13 @@ export default function Dashboard() {
     <div className="flex min-h-screen flex-col bg-paper">
       <header className="sticky top-0 z-40 border-b border-hairline bg-surface/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <BrandLogo href="/" size="md" />
+          <BrandLogo href="/" size="lg" />
 
           <div className="flex items-center gap-1">
             <Link
               href="/history"
               aria-label="Meeting history"
-              className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-base text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
             >
               <History className="h-4 w-4" strokeWidth={1.75} />
               <span className="hidden sm:inline">History</span>
@@ -164,7 +164,7 @@ export default function Dashboard() {
             <Link
               href="/settings"
               aria-label="Settings"
-              className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-base text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
             >
               <Settings className="h-4 w-4" strokeWidth={1.75} />
               <span className="hidden sm:inline">Settings</span>
@@ -174,13 +174,13 @@ export default function Dashboard() {
               type="button"
               onClick={logout}
               aria-label="Log out"
-              className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+              className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-base text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.75} />
               <span className="hidden sm:inline">Log out</span>
             </button>
 
-            <div className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg bg-raised text-[13px] font-medium text-ink">
+            <div className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg bg-raised text-base font-medium text-ink">
               {userInitial}
             </div>
           </div>
