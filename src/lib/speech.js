@@ -1,4 +1,33 @@
+// Popular listening languages for Gemini Live Translate. Codes are BCP-47
+// targetLanguageCode values verified against Google's supported-languages
+// list for the Live translation model.
 export const VOICE_LANGUAGES = [
   { name: "English", code: "en", nativeName: "English" },
   { name: "Bengali", code: "bn", nativeName: "বাংলা" },
+  { name: "Hindi", code: "hi", nativeName: "हिन्दी" },
+  { name: "Spanish", code: "es", nativeName: "Español" },
+  { name: "French", code: "fr", nativeName: "Français" },
+  { name: "German", code: "de", nativeName: "Deutsch" },
+  { name: "Portuguese (Brazil)", code: "pt-BR", nativeName: "Português" },
+  { name: "Italian", code: "it", nativeName: "Italiano" },
+  { name: "Japanese", code: "ja", nativeName: "日本語" },
+  { name: "Korean", code: "ko", nativeName: "한국어" },
+  { name: "Chinese (Simplified)", code: "zh-Hans", nativeName: "简体中文" },
+  { name: "Chinese (Traditional)", code: "zh-Hant", nativeName: "繁體中文" },
+  { name: "Russian", code: "ru", nativeName: "Русский" },
+  { name: "Arabic", code: "ar", nativeName: "العربية" },
+  { name: "Urdu", code: "ur", nativeName: "اردو" },
+  { name: "Indonesian", code: "id", nativeName: "Bahasa Indonesia" },
+  { name: "Dutch", code: "nl", nativeName: "Nederlands" },
+  { name: "Turkish", code: "tr", nativeName: "Türkçe" },
+  { name: "Polish", code: "pl", nativeName: "Polski" },
+  { name: "Ukrainian", code: "uk", nativeName: "Українська" },
+  { name: "Vietnamese", code: "vi", nativeName: "Tiếng Việt" },
+  { name: "Thai", code: "th", nativeName: "ไทย" },
+  { name: "Persian", code: "fa", nativeName: "فارسی" },
+  { name: "Malay", code: "ms", nativeName: "Bahasa Melayu" },
+  { name: "Filipino", code: "fil", nativeName: "Filipino" },
+  { name: "Tamil", code: "ta", nativeName: "தமிழ்" },
+  { name: "Telugu", code: "te", nativeName: "తెలుగు" },
+  { name: "Swahili", code: "sw", nativeName: "Kiswahili" },
 ];

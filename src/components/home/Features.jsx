@@ -21,7 +21,7 @@ const features = [
     icon: Languages,
     title: "Live voice translation",
     description:
-      "Choose Bengali or English in the call and the incoming audio is translated as it plays. The spoken language is detected for you.",
+      "Pick your listening language in the call — English, Bengali, Hindi, Spanish and 20+ more — and incoming audio is translated as it plays. The spoken language is detected for you.",
   },
   {
     icon: MonitorUp,

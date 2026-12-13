@@ -20,10 +20,10 @@ const useCases = [
   },
   {
     title: "Cross-border teams",
-    label: "Two languages, one call",
+    label: "Many languages, one call",
     description:
-      "Run one call in Bengali and English at the same time. Each person picks the language they listen in.",
-    points: ["en ↔ bn audio", "Per-person language", "One shared call"],
+      "Run one call where everyone listens in their own language — English, Bengali, Hindi, Spanish and more. Each person picks the language they hear.",
+    points: ["25+ listening languages", "Per-person language", "One shared call"],
   },
   {
     title: "Friends and family",
