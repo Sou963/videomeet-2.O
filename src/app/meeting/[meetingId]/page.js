@@ -165,7 +165,7 @@ export default function MeetingPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center bg-slate-50 p-4 text-slate-900 select-none">
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-slate-50 dark:bg-[#080B14] p-4 text-slate-900 dark:text-[#F8FAFC] select-none">
       {/* Background radial gradient */}
       <div className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[500px] w-[800px] rounded-full bg-[#0EA5E9]/10 blur-[140px]" />
       <div className="pointer-events-none absolute bottom-0 right-10 h-80 w-80 rounded-full bg-[#38BDF8]/10 blur-[130px]" />
@@ -176,21 +176,21 @@ export default function MeetingPage() {
 
         <Link
           href={user ? "/dashboard" : "/"}
-          className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-300 hover:text-slate-900"
+          className="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151D2E] px-3.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 transition hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
         >
           <span>← Dashboard</span>
         </Link>
       </header>
 
       {/* Main Studio Card */}
-      <section className="relative z-10 w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-2xl backdrop-blur-2xl sm:p-10">
+      <section className="relative z-10 w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#080B14]/90 p-6 shadow-2xl backdrop-blur-2xl sm:p-10">
         {/* Top Header inside card */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6 gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-6 gap-3">
           <div>
             <div className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
               ["inactive", "ended", "ending", "deactivated"].includes(meeting?.status)
-                ? "border-red-500/30 bg-red-500/10 text-red-600"
-                : "border-sky-500/30 bg-sky-500/10 text-[#0284C7]"
+                ? "border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-300"
+                : "border-sky-500/30 bg-sky-500/10 text-[#0284C7] dark:text-[#38BDF8]"
             }`}>
               <span>
                 {["inactive", "ended", "ending", "deactivated"].includes(meeting?.status)
@@ -198,17 +198,17 @@ export default function MeetingPage() {
                   : "Ready to Join"}
               </span>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
               {meeting?.title || "Connecting to meeting..."}
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
-              Meeting ID: <span className="font-mono text-[#0284C7]">{meetingId}</span>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Meeting ID: <span className="font-mono text-[#0284C7] dark:text-[#38BDF8]">{meetingId}</span>
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
             {["inactive", "ended", "ending", "deactivated"].includes(meeting?.status) ? (
-              <span className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-600">
+              <span className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-300">
                 {meeting.status === "ending"
                   ? "Meeting Ending"
                   : meeting.status === "ended"
@@ -223,12 +223,12 @@ export default function MeetingPage() {
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center">
           {/* Camera preview tile (7 cols) */}
           <div className="lg:col-span-7">
-            <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-xl">
-              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-slate-100 to-slate-50">
+            <div className="relative aspect-video w-full overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080B14] shadow-xl">
+              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-slate-100 dark:from-[#151D2E] to-slate-50 dark:to-[#101624]">
                 <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#0EA5E9] to-[#38BDF8] text-3xl font-bold text-white shadow-lg shadow-[#0EA5E9]/20">
                   {(user?.name || displayName || "U")[0].toUpperCase()}
                 </div>
-                <p className="mt-3 text-xs text-slate-500">
+                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                   {camera ? "Camera will be requested after you join" : "Camera is off"}
                 </p>
               </div>
@@ -247,11 +247,11 @@ export default function MeetingPage() {
                 onClick={() => setMicrophone((enabled) => !enabled)}
                 className={`flex items-center gap-2 rounded-2xl px-5 py-3 text-xs font-semibold transition active:scale-95 ${
                   microphone
-                    ? "border border-slate-300 bg-slate-200 text-slate-800 hover:bg-slate-300"
-                    : "border border-red-500/40 bg-red-500/15 text-red-500 hover:bg-red-500/25"
+                    ? "border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700"
+                    : "border border-red-500/40 bg-red-500/15 text-red-500 dark:text-red-400 hover:bg-red-500/25"
                 }`}
               >
-                {microphone ? <MicIcon className="w-4 h-4 text-[#0284C7]" /> : <MicOffIcon className="w-4 h-4" />}
+                {microphone ? <MicIcon className="w-4 h-4 text-[#0284C7] dark:text-[#38BDF8]" /> : <MicOffIcon className="w-4 h-4" />}
                 <span>{microphone ? "Microphone On" : "Microphone Muted"}</span>
               </button>
 
@@ -260,11 +260,11 @@ export default function MeetingPage() {
                 onClick={() => setCamera((enabled) => !enabled)}
                 className={`flex items-center gap-2 rounded-2xl px-5 py-3 text-xs font-semibold transition active:scale-95 ${
                   camera
-                    ? "border border-slate-300 bg-slate-200 text-slate-800 hover:bg-slate-300"
-                    : "border border-red-500/40 bg-red-500/15 text-red-500 hover:bg-red-500/25"
+                    ? "border border-slate-300 dark:border-slate-700 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700"
+                    : "border border-red-500/40 bg-red-500/15 text-red-500 dark:text-red-400 hover:bg-red-500/25"
                 }`}
               >
-                {camera ? <VideoIcon className="w-4 h-4 text-[#0284C7]" /> : <VideoOffIcon className="w-4 h-4" />}
+                {camera ? <VideoIcon className="w-4 h-4 text-[#0284C7] dark:text-[#38BDF8]" /> : <VideoOffIcon className="w-4 h-4" />}
                 <span>{camera ? "Camera On" : "Camera Off"}</span>
               </button>
             </div>
@@ -273,14 +273,14 @@ export default function MeetingPage() {
           {/* Right Configuration (5 cols) */}
           <div className="flex flex-col justify-between lg:col-span-5 space-y-6">
             <div>
-              <h2 className="text-base font-bold text-slate-900">Join Settings</h2>
-              <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+              <h2 className="text-base font-bold text-slate-900 dark:text-[#F8FAFC]">Join Settings</h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Connect directly with peer-to-peer encrypted media. Camera and microphone are optional and will not be requested until after you join.
               </p>
 
               {!user && (
                 <div className="mt-5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                     Your Display Name
                   </label>
                   <input
@@ -289,14 +289,14 @@ export default function MeetingPage() {
                     maxLength={60}
                     autoComplete="name"
                     placeholder="Enter your name"
-                    className="h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none transition focus:border-[#0EA5E9]"
+                    className="h-12 w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#151D2E] px-4 text-sm font-medium text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 outline-none transition focus:border-[#0EA5E9]"
                   />
                 </div>
               )}
 
               {meeting?.hasPassword && (
                 <div className="mt-5">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
                     Meeting Password Required
                   </label>
                   <input
@@ -304,14 +304,14 @@ export default function MeetingPage() {
                     onChange={(event) => setPassword(event.target.value)}
                     type="password"
                     placeholder="Enter meeting password"
-                    className="h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-900 placeholder-slate-400 outline-none transition focus:border-[#0EA5E9]"
+                    className="h-12 w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#151D2E] px-4 text-sm font-medium text-slate-900 dark:text-[#F8FAFC] placeholder-slate-400 dark:placeholder-slate-500 outline-none transition focus:border-[#0EA5E9]"
                   />
                 </div>
               )}
 
               {error && (
-                <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-red-500/30 bg-red-50 p-4 text-xs font-medium text-red-600">
-                  <AlertCircleIcon className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-red-500/30 bg-red-50 dark:bg-red-950/40 p-4 text-xs font-medium text-red-600 dark:text-red-300">
+                  <AlertCircleIcon className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0 mt-0.5" />
                   <div className="flex-1">
                     <span>{error}</span>
                   </div>
@@ -334,7 +334,7 @@ export default function MeetingPage() {
                 <span>{joining ? "Entering room…" : "Join Meeting"}</span>
               </button>
 
-              <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
+              <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                 <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Direct connection • End-to-end encrypted</span>
               </div>

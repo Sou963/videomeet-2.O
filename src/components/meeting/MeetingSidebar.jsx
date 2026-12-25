@@ -35,17 +35,17 @@ export default function MeetingSidebar({
   const totalCount = 1 + remoteParticipants.length;
 
   return (
-    <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-slate-200 bg-white shadow-2xl backdrop-blur-2xl sm:relative sm:z-20 sm:w-80 md:w-96 transition-all duration-300">
+    <aside className="fixed inset-y-0 right-0 z-40 flex w-full max-w-sm flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-[#151D2E] shadow-2xl backdrop-blur-2xl sm:relative sm:z-20 sm:w-80 md:w-96 transition-all duration-300">
       {/* ── Sidebar Header & Tab Switcher ────────────────────────── */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4">
         {/* Navigation Tabs */}
-        <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl bg-slate-100 p-1">
+        <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-xl bg-slate-100 dark:bg-[#1A2437] p-1">
           <button
             onClick={() => onTabChange("people")}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               activeTab === "people"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-white dark:bg-[#151D2E] text-slate-900 dark:text-[#F8FAFC] shadow-xs"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
             <UsersIcon className="w-3.5 h-3.5" />
@@ -56,8 +56,8 @@ export default function MeetingSidebar({
             onClick={() => onTabChange("chat")}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               activeTab === "chat"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-white dark:bg-[#151D2E] text-slate-900 dark:text-[#F8FAFC] shadow-xs"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
             <ChatIcon className="w-3.5 h-3.5" />
@@ -68,8 +68,8 @@ export default function MeetingSidebar({
             onClick={() => onTabChange("files")}
             className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
               activeTab === "files"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-white dark:bg-[#151D2E] text-slate-900 dark:text-[#F8FAFC] shadow-xs"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
             <FileIcon className="h-3.5 w-3.5" />
@@ -80,8 +80,8 @@ export default function MeetingSidebar({
             onClick={() => onTabChange("translation")}
             className={`flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
               activeTab === "translation"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-500 hover:text-slate-900"
+                ? "bg-white dark:bg-[#151D2E] text-slate-900 dark:text-[#F8FAFC] shadow-xs"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
             <LanguagesIcon className="w-3.5 h-3.5" />
@@ -95,7 +95,7 @@ export default function MeetingSidebar({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-300 hover:text-slate-900 transition"
+          className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white transition"
           aria-label="Close sidebar"
         >
           <XIcon className="w-4 h-4" />

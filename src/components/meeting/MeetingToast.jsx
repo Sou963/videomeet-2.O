@@ -16,20 +16,20 @@ export default function MeetingToast({ toast, onDismiss }) {
 
   const typeStyles = {
     success: {
-      bg: "bg-white/95 border-emerald-500/40 text-emerald-600",
+      bg: "bg-white/95 dark:bg-[#151D2E]/95 border-emerald-500/40 text-emerald-600 dark:text-emerald-300",
       icon: <CheckIcon className="w-4 h-4 text-emerald-400 shrink-0" />,
     },
     error: {
-      bg: "bg-white/95 border-red-500/40 text-red-600",
-      icon: <AlertCircleIcon className="w-4 h-4 text-red-500 shrink-0" />,
+      bg: "bg-white/95 dark:bg-[#151D2E]/95 border-red-500/40 text-red-600 dark:text-red-300",
+      icon: <AlertCircleIcon className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0" />,
     },
     info: {
-      bg: "bg-white/95 border-sky-500/40 text-sky-700",
+      bg: "bg-white/95 dark:bg-[#151D2E]/95 border-sky-500/40 text-sky-700 dark:text-sky-200",
       icon: <InfoIcon className="w-4 h-4 text-sky-400 shrink-0" />,
     },
     warning: {
-      bg: "bg-white/95 border-amber-500/40 text-amber-800",
-      icon: <InfoIcon className="w-4 h-4 text-amber-600 shrink-0" />,
+      bg: "bg-white/95 dark:bg-[#151D2E]/95 border-amber-500/40 text-amber-800 dark:text-amber-200",
+      icon: <InfoIcon className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />,
     },
   }[toast.type || "info"];
 
@@ -40,7 +40,7 @@ export default function MeetingToast({ toast, onDismiss }) {
         <span>{toast.message}</span>
         <button
           onClick={onDismiss}
-          className="ml-2 text-slate-500 hover:text-slate-900 transition"
+          className="ml-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition"
           aria-label="Dismiss toast"
         >
           <XIcon className="w-3.5 h-3.5" />

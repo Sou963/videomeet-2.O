@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import BrandLogo from "@/components/common/BrandLogo";
+import ThemeToggle from "@/components/common/ThemeToggle";
 
 const labelClass = "mb-1.5 block text-[13px] font-medium text-ink";
 const fieldClass =
@@ -95,14 +96,17 @@ export default function SettingsPage() {
             <BrandLogo href="/" size="sm" />
           </div>
 
-          <button
-            type="button"
-            onClick={logout}
-            className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
-          >
-            <LogOut className="h-4 w-4" strokeWidth={1.75} />
-            Log out
-          </button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle size="sm" />
+            <button
+              type="button"
+              onClick={logout}
+              className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.75} />
+              Log out
+            </button>
+          </div>
         </div>
       </header>
 

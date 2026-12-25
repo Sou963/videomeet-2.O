@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import BrandLogo from "@/components/common/BrandLogo";
+import ThemeToggle from "@/components/common/ThemeToggle";
 
 const labelClass = "mb-1.5 block text-[13px] font-medium text-ink";
 const fieldClass =
@@ -179,6 +180,8 @@ export default function Dashboard() {
               <LogOut className="h-4 w-4" strokeWidth={1.75} />
               <span className="hidden sm:inline">Log out</span>
             </button>
+
+            <ThemeToggle />
 
             <div className="ml-1 flex h-9 w-9 items-center justify-center rounded-lg bg-raised text-base font-medium text-ink">
               {userInitial}

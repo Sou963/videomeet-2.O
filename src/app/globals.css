@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: toggling .dark on <html> switches the theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
   VideoMeet design tokens.
   One ink neutral ramp, one accent, three text roles.
@@ -38,6 +41,20 @@
 
 :root {
   color-scheme: light;
+}
+
+/* Night mode: token-based surfaces flip to dark. Components using these
+   tokens (home, dashboard, settings, history, auth) theme automatically;
+   hard-coded slate surfaces opt in via dark: variants. */
+.dark {
+  color-scheme: dark;
+  --color-paper: #0b0d14;
+  --color-surface: #151924;
+  --color-raised: #1f2433;
+  --color-hairline: rgba(238, 240, 245, 0.12);
+  --color-ink: #eef0f5;
+  --color-ink-2: #a3a9b8;
+  --color-ink-3: #7a8296;
 }
 
 html {

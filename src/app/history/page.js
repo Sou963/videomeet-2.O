@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import BrandLogo from "@/components/common/BrandLogo";
+import ThemeToggle from "@/components/common/ThemeToggle";
 
 function StatusDot({ status }) {
   const live = status === "live" || status === "active";
@@ -84,9 +85,12 @@ export default function HistoryPage() {
             </Link>
             <BrandLogo href="/" size="sm" />
           </div>
-          <span className="tnum font-mono text-xs text-ink-3">
-            {filteredMeetings.length} rooms
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="tnum font-mono text-xs text-ink-3">
+              {filteredMeetings.length} rooms
+            </span>
+            <ThemeToggle size="sm" />
+          </div>
         </div>
       </header>
 

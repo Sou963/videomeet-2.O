@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { Menu, X, ArrowRight } from "lucide-react";
 import BrandLogo from "../common/BrandLogo";
+import ThemeToggle from "../common/ThemeToggle";
 
 const links = [
   { href: "#features", label: "Features" },
@@ -14,14 +15,6 @@ const links = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 8);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -31,11 +24,7 @@ export default function Navbar() {
   }, [isOpen]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 border-b bg-surface/90 backdrop-blur-md transition-colors duration-200 ${
-        scrolled || isOpen ? "border-hairline" : "border-transparent"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-transparent">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <BrandLogo href="/" size="lg" />
 
@@ -52,6 +41,7 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
           <Link
             href="/login"
             className="rounded-md px-3 py-2 text-base text-ink-2 transition-colors duration-150 hover:text-ink"
@@ -67,19 +57,22 @@ export default function Navbar() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsOpen((open) => !open)}
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink md:hidden"
-        >
-          {isOpen ? (
-            <X className="h-5 w-5" strokeWidth={1.75} />
-          ) : (
-            <Menu className="h-5 w-5" strokeWidth={1.75} />
-          )}
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsOpen((open) => !open)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+          >
+            {isOpen ? (
+              <X className="h-5 w-5" strokeWidth={1.75} />
+            ) : (
+              <Menu className="h-5 w-5" strokeWidth={1.75} />
+            )}
+          </button>
+        </div>
       </div>
 
       {isOpen && (

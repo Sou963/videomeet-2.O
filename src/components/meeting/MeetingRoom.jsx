@@ -513,16 +513,16 @@ export default function MeetingRoom({
   const totalParticipants = 1 + remoteParticipants.length;
 
   return (
-    <div className="relative flex h-screen w-screen flex-col bg-slate-50 text-slate-900 overflow-hidden select-none">
+    <div className="relative flex h-screen w-screen flex-col bg-slate-50 dark:bg-[#080B14] text-slate-900 dark:text-[#F8FAFC] overflow-hidden select-none">
       {/* ── Toast Notifications ───────────────────────────────────── */}
       <MeetingToast toast={toast} onDismiss={() => setToast(null)} />
       {turnConfigured === false && (
-        <div className="z-20 border-b border-amber-500/40 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">
+        <div className="z-20 border-b border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 px-4 py-2 text-center text-xs text-amber-800 dark:text-amber-200">
           TURN relay is not configured on the backend. Calls may fail across restrictive networks.
         </div>
       )}
       {error && (
-        <div role="alert" className="z-20 border-b border-red-500/40 bg-red-50 px-4 py-2 text-center text-xs text-red-700">
+        <div role="alert" className="z-20 border-b border-red-500/40 bg-red-50 dark:bg-red-950/40 px-4 py-2 text-center text-xs text-red-700 dark:text-red-200">
           {error}
         </div>
       )}
@@ -551,7 +551,7 @@ export default function MeetingRoom({
       {(error || mediaWarnings.length > 0) && (
         <div
           role="status"
-          className="absolute left-1/2 top-20 z-30 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-xl border border-amber-500/30 bg-white/95 px-4 py-3 text-center text-xs text-amber-800 shadow-xl"
+          className="absolute left-1/2 top-20 z-30 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-xl border border-amber-500/30 bg-white/95 dark:bg-[#151D2E]/95 px-4 py-3 text-center text-xs text-amber-800 dark:text-amber-200 shadow-xl"
         >
           {error || mediaWarnings.join(" ")}
         </div>
@@ -641,29 +641,29 @@ export default function MeetingRoom({
       />
 
       {meetingEnded && (
-        <div className="absolute inset-0 z-[70] flex items-center justify-center bg-slate-100/90 p-6 text-center backdrop-blur-md">
-          <section className="w-full max-w-md rounded-3xl border border-slate-300 bg-white p-8 shadow-2xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-700">
+        <div className="absolute inset-0 z-[70] flex items-center justify-center bg-slate-100/90 dark:bg-[#080B14]/95 p-6 text-center backdrop-blur-md">
+          <section className="w-full max-w-md rounded-3xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#151D2E] p-8 shadow-2xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300">
               <span className="text-xl" aria-hidden="true">⏱</span>
             </div>
-            <h2 className="mt-4 text-xl font-bold text-slate-900">
+            <h2 className="mt-4 text-xl font-bold text-slate-900 dark:text-[#F8FAFC]">
               {meetingLifecycle.status === "deactivated" ? "Meeting deactivated" : "Meeting ended"}
             </h2>
             {meetingLifecycle.status !== "deactivated" ? (
               <>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                   The host has ended this meeting. This room will be deactivated in{" "}
                   {deactivationDurationText(meetingLifecycle)}.
                 </p>
-                <p className="mt-6 text-xs font-medium text-slate-500">
+                <p className="mt-6 text-xs font-medium text-slate-500 dark:text-slate-400">
                   Room deactivation in
                 </p>
-                <p className="tnum mt-1 font-mono text-4xl font-medium text-slate-900" aria-live="polite">
+                <p className="tnum mt-1 font-mono text-4xl font-medium text-slate-900 dark:text-[#F8FAFC]" aria-live="polite">
                   {deactivationCountdown}
                 </p>
               </>
             ) : (
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 This meeting has been deactivated.{" "}
                 {isHost ? "Returning to your dashboard…" : "Returning to the home page…"}
               </p>
