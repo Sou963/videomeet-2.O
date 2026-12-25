@@ -204,12 +204,12 @@ export default function MeetingMoreMenu({
 
               <div>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase">Architecture</p>
-                <p className="text-slate-300 mt-0.5">Native WebRTC Peer-to-Peer Mesh (DTLS-SRTP encrypted)</p>
+                <p className="text-slate-300 mt-0.5">Peer-to-peer connection, encrypted</p>
               </div>
 
               <div>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase">Voice Translation</p>
-                <p className="text-slate-300 mt-0.5">Gemini Live Bengali ↔ English voice translation</p>
+                <p className="text-slate-300 mt-0.5">Bengali ↔ English voice translation</p>
               </div>
             </div>
 

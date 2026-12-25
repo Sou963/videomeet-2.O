@@ -35,7 +35,9 @@ function decodePcm16(data) {
 }
 
 function getErrorMessage(error) {
-  return error?.message || "Gemini Live translation failed.";
+  return (error?.message || "Live translation failed.")
+    .replace(/Gemini Live/gi, "Live")
+    .replace(/Gemini/gi, "translation service");
 }
 
 function isExpiredTokenError(error) {
@@ -213,7 +215,7 @@ export async function createGeminiTranslationSession({
               onclose: (event) => {
                 if (closed || currentGeneration !== generation) return;
                 const closeError = new Error(
-                  `${event.reason || "Gemini Live connection closed"} (code ${event.code}).`
+                  `${event.reason || "Translation connection closed"} (code ${event.code}).`
                 );
                 if (isExpiredTokenError(closeError) && !retryingExpiredToken) {
                   retryingExpiredToken = true;

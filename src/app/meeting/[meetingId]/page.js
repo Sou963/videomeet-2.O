@@ -275,7 +275,7 @@ export default function MeetingPage() {
             <div>
               <h2 className="text-base font-bold text-white">Join Settings</h2>
               <p className="mt-1 text-xs text-slate-400 leading-relaxed">
-                Connect directly with peer-to-peer encrypted WebRTC. Camera and microphone are optional and will not be requested until after you join.
+                Connect directly with peer-to-peer encrypted media. Camera and microphone are optional and will not be requested until after you join.
               </p>
 
               {!user && (
@@ -336,7 +336,7 @@ export default function MeetingPage() {
 
               <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400">
                 <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-400" />
-                <span>WebRTC direct connection • End-to-end encrypted</span>
+                <span>Direct connection • End-to-end encrypted</span>
               </div>
             </div>
           </div>

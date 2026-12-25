@@ -40,7 +40,7 @@ export default function Footer() {
             <BrandLogo href="/" size="md" theme="dark" />
 
             <p className="mt-4 max-w-sm text-sm leading-[1.6] text-night-ink-2">
-              Browser video meetings for small teams, built on WebRTC, with live
+              Browser video meetings for small teams, with live
               Bengali and English voice translation.
             </p>
           </div>

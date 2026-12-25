@@ -103,7 +103,7 @@ export default function useVoiceTranslation({ meetingId, participants, enabled, 
         .catch((err) => {
           if (record.cancelled || sessionsRef.current.get(id) !== record) return;
           setStatus(id, "error");
-          setError(err.message || "Gemini Live translation could not be started.");
+          setError(err.message || "Live translation could not be started.");
         });
     }
   }, [enabled, language, meetingId, participants, setStatus, stopRecord]);

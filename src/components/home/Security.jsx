@@ -8,7 +8,7 @@ const items = [
     icon: Lock,
     title: "Encrypted peer-to-peer media",
     description:
-      "Audio and video use DTLS-SRTP between browsers. The server handles signaling and never carries the media itself.",
+      "Audio and video are encrypted directly between browsers. The server only connects participants and never carries the media itself.",
   },
   {
     icon: KeyRound,
@@ -26,7 +26,7 @@ const items = [
     icon: ShieldCheck,
     title: "Signed sessions",
     description:
-      "Accounts use signed JWTs in HttpOnly cookies, proxied through the app so mobile browsers keep them first-party.",
+      "Your sign-in session is kept secure on this site, so it stays reliable on mobile browsers too.",
   },
 ];
 
@@ -68,16 +68,6 @@ export default function Security() {
               );
             })}
           </div>
-        </div>
-
-        <div className="mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-night-line pt-6 font-mono text-[11px] text-night-ink-3">
-          <span>React 19</span>
-          <span aria-hidden="true">·</span>
-          <span>WebRTC</span>
-          <span aria-hidden="true">·</span>
-          <span>Socket.IO</span>
-          <span aria-hidden="true">·</span>
-          <span>MongoDB</span>
         </div>
       </div>
     </section>

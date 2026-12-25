@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "VideoMeet | Video meetings with live voice translation",
   description:
-    "Browser video meetings for small teams, with peer-to-peer WebRTC calls, file sharing, and live Bengali and English voice translation.",
+    "Browser video meetings for small teams, with peer-to-peer calls, file sharing, and live Bengali and English voice translation.",
 };
 
 export default function RootLayout({ children }) {

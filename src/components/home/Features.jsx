@@ -13,7 +13,7 @@ import {
 const features = [
   {
     icon: Video,
-    title: "Video and audio over WebRTC",
+    title: "Video and audio, peer to peer",
     description:
       "Each participant connects directly to the others, so media moves peer to peer instead of through a central server.",
   },

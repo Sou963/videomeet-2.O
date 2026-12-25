@@ -111,7 +111,7 @@ export default function TranslationPanel({
         <div className="flex items-start gap-2">
           <SparklesIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8]" />
           <p>
-            Remote audio is sent directly from this browser to Gemini Live. Only
+            Remote audio is processed directly for live translation. Only
             translated voice is played; captions and transcripts are not
             enabled.
           </p>
