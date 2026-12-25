@@ -15,6 +15,14 @@ const links = [
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 8);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -24,7 +32,11 @@ export default function Navbar() {
   }, [isOpen]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-transparent">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-surface/90 backdrop-blur-md transition-colors duration-200 ${
+        scrolled || isOpen ? "border-hairline" : "border-transparent"
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <BrandLogo href="/" size="lg" />
 
