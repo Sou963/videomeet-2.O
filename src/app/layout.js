@@ -82,7 +82,7 @@ export default function RootLayout({ children }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){try{if(localStorage.getItem('videomeet-theme')==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark'}}catch(e){}})()",
+              "(function(){try{var t=localStorage.getItem('videomeet-theme');var m=location.pathname.indexOf('/meeting/')===0;if(m||t==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark'}}catch(e){}})()",
           }}
         />
         <noscript>

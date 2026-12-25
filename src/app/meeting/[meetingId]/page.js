@@ -37,6 +37,23 @@ export default function MeetingPage() {
   const [error, setError] = useState("");
   const [joining, setJoining] = useState(false);
 
+  // Meeting screens default to night mode. Home/dashboard keep the saved
+  // preference (light by default); leaving the meeting restores it.
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+    document.documentElement.style.colorScheme = "dark";
+    return () => {
+      let stored = null;
+      try {
+        stored = localStorage.getItem("videomeet-theme");
+      } catch {}
+      if (stored !== "dark") {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.style.colorScheme = "light";
+      }
+    };
+  }, []);
+
   useEffect(() => {
     let active = true;
 
