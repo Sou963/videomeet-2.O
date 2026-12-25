@@ -35,23 +35,23 @@ export default function Hero() {
               className="rise-in font-mono text-xs tracking-[0.02em] text-ink-3"
               style={{ "--delay": "40ms" }}
             >
-              Browser meetings · live voice translation
+              Browser-based video meetings · live voice translation
             </p>
 
             <h1
               className="rise-in mt-4 text-[36px] font-medium leading-[1.08] tracking-[-0.02em] text-ink sm:text-[44px] lg:text-[56px]"
               style={{ "--delay": "110ms" }}
             >
-              Meetings that translate while you speak
+              Online Video Meetings with Live Bengali-English Voice Translation
             </h1>
 
             <p
               className="rise-in mt-5 max-w-[34rem] text-base leading-[1.6] text-ink-2 sm:text-[17px]"
               style={{ "--delay": "190ms" }}
             >
-              Peer-to-peer video for small teams, with live Bengali and English
-              voice translation inside the call. Guests join from a link with no
-              account and no download.
+              Browser-based online video conferencing for small teams, with live
+              Bengali and English voice translation inside the call. Guests join
+              from a link with no account and no download.
             </p>
 
             <div

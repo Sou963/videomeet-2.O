@@ -20,9 +20,54 @@ const libreBaskerville = Libre_Baskerville({
 });
 
 export const metadata = {
-  title: "VideoMeet | Video meetings with live voice translation",
+  metadataBase: new URL("https://videomeet-2-o-k5ui.onrender.com"),
+  title: {
+    default: "Online Video Meetings with Live Voice Translation | VideoMeet",
+    template: "%s | VideoMeet",
+  },
   description:
-    "Browser video meetings for small teams, with peer-to-peer calls, file sharing, and live Bengali and English voice translation.",
+    "Host online video meetings with live Bengali-English voice translation, screen sharing, chat and guest links. Join in your browser without downloads.",
+  applicationName: "VideoMeet",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "VideoMeet - Online Video Meetings",
+    description: "Meet online with live Bengali and English voice translation.",
+    url: "/",
+    siteName: "VideoMeet",
+    type: "website",
+    images: ["/opengraph-image.jpg"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VideoMeet - Online Video Meetings",
+    description: "Online video meetings with live voice translation.",
+    images: ["/opengraph-image.jpg"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "VideoMeet",
+  applicationCategory: "CommunicationApplication",
+  operatingSystem: "Web Browser",
+  description:
+    "Browser-based video meetings with live Bengali and English voice translation.",
+  url: "https://videomeet-2-o-k5ui.onrender.com/",
+  featureList: [
+    "Online video meetings",
+    "Live voice translation",
+    "Screen sharing",
+    "Group chat",
+    "Peer-to-peer file sharing",
+    "Guest meeting access",
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -43,6 +88,12 @@ export default function RootLayout({ children }) {
         <noscript>
           <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
         </noscript>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         {children}
       </body>
     </html>
