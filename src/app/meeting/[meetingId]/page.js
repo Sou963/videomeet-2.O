@@ -45,7 +45,7 @@ export default function MeetingPage() {
     return () => {
       let stored = null;
       try {
-        stored = localStorage.getItem("videomeet-theme");
+        stored = localStorage.getItem("videomeet-theme-v2");
       } catch {}
       if (stored !== "dark") {
         document.documentElement.classList.remove("dark");

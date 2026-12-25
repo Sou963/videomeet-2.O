@@ -2,11 +2,12 @@
 
 import { Moon, Sun } from "lucide-react";
 
-export const THEME_STORAGE_KEY = "videomeet-theme";
+export const THEME_STORAGE_KEY = "videomeet-theme-v2";
 
-export function applyTheme(dark) {
+export function applyTheme(dark, persist = true) {
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  if (!persist) return;
   try {
     localStorage.setItem(THEME_STORAGE_KEY, dark ? "dark" : "light");
   } catch {
@@ -15,14 +16,14 @@ export function applyTheme(dark) {
   }
 }
 
-export default function ThemeToggle({ size = "md", className = "" }) {
+export default function ThemeToggle({ size = "md", className = "", persist = true }) {
   const sizeClasses =
     size === "sm"
       ? "h-8 w-8 rounded-xl"
       : "h-10 w-10 rounded-lg";
 
   function handleToggle() {
-    applyTheme(!document.documentElement.classList.contains("dark"));
+    applyTheme(!document.documentElement.classList.contains("dark"), persist);
   }
 
   return (

@@ -169,7 +169,7 @@ export default function MeetingHeader({
           <span className="font-semibold">{participantCount}</span>
         </button>
 
-        <ThemeToggle size="sm" />
+        <ThemeToggle size="sm" persist={false} />
 
         {/* More Menu Trigger */}
         <button
