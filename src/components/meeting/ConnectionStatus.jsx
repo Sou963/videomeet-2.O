@@ -13,7 +13,7 @@ export default function ConnectionStatus({ status = "connected" }) {
   };
 
   return (
-    <div className="flex items-center gap-2 rounded-full border border-slate-700/60 bg-[#101624]/80 px-3 py-1 text-xs backdrop-blur-md">
+    <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-3 py-1 text-xs backdrop-blur-md">
       <span
         className={`h-2 w-2 rounded-full ${
           isConnected
@@ -23,7 +23,7 @@ export default function ConnectionStatus({ status = "connected" }) {
             : "bg-amber-400 animate-pulse"
         }`}
       />
-      <span className="text-[11px] font-medium text-slate-300">
+      <span className="text-[11px] font-medium text-slate-600">
         {labels[status] || labels.connecting}
       </span>
     </div>

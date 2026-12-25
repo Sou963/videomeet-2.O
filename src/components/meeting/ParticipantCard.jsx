@@ -63,10 +63,10 @@ export default function ParticipantCard({
 
   return (
     <div
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border bg-night-surface transition-colors duration-200 ${
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border bg-slate-100 transition-colors duration-200 ${
         isSpeaking
           ? "border-brand-soft ring-1 ring-brand-soft/40"
-          : "border-night-line hover:border-night-ink-3/40"
+          : "border-slate-200 hover:border-slate-300"
       } ${compact ? "h-full aspect-video" : "h-full w-full"}`}
     >
       {/* ── Video feed or Avatar ─────────────────────────────────── */}
@@ -85,8 +85,8 @@ export default function ParticipantCard({
         className={hasVideo ? "h-full w-full object-cover" : "hidden"}
       />
       {!hasVideo && (
-        <div className="flex h-full w-full min-h-[160px] flex-col items-center justify-center bg-night-surface">
-          <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-night-raised text-2xl sm:text-3xl font-medium text-night-ink">
+        <div className="flex h-full w-full min-h-[160px] flex-col items-center justify-center bg-slate-100">
+          <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-slate-200 text-2xl sm:text-3xl font-medium text-slate-900">
             {initial}
           </div>
         </div>
@@ -108,14 +108,14 @@ export default function ParticipantCard({
       <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
         <div className="flex items-center gap-1.5">
           {isHost && (
-            <span className="flex items-center gap-1 rounded-md bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-300 backdrop-blur-md">
-              <CrownIcon className="w-3 h-3 text-amber-400" />
+            <span className="flex items-center gap-1 rounded-md bg-amber-100/90 border border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-700 backdrop-blur-md">
+              <CrownIcon className="w-3 h-3 text-amber-600" />
               <span>Host</span>
             </span>
           )}
 
           {isScreenSharing && (
-            <span className="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-md">
+            <span className="rounded-md bg-emerald-100/90 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 backdrop-blur-md">
               Presenting
             </span>
           )}
@@ -141,7 +141,7 @@ export default function ParticipantCard({
       {/* ── Bottom Bar: Name & Mic status ─────────────────────────── */}
       <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 rounded-xl bg-[#080B14]/80 px-2.5 py-1 text-xs font-medium text-[#F8FAFC] backdrop-blur-md border border-slate-700/40">
+          <div className="flex items-center gap-2 rounded-xl bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-900 backdrop-blur-md border border-slate-200">
             <span className="truncate max-w-[120px] sm:max-w-[180px]">
               {participant.name || "Participant"}
             </span>
@@ -169,9 +169,9 @@ export default function ParticipantCard({
 
       {/* ── Connecting indicator if stream not ready ───────────────── */}
       {!participant.stream && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#101624]/90 backdrop-blur-xs">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-700 border-t-[#38BDF8]" />
-          <p className="mt-2 text-xs font-medium text-slate-400">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 backdrop-blur-xs">
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-300 border-t-[#38BDF8]" />
+          <p className="mt-2 text-xs font-medium text-slate-500">
             {participant.connectionState === "failed"
               ? "Connection failed"
               : participant.connectionState === "reconnecting"

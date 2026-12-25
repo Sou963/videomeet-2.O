@@ -240,11 +240,11 @@ export default function MeetingStage({
   }, [screenSharer, remoteParticipants, raisedHands]);
 
   return (
-    <div className="relative flex-1 overflow-hidden bg-[#080B14] flex flex-col justify-center items-center">
+    <div className="relative flex-1 overflow-hidden bg-slate-50 flex flex-col justify-center items-center">
       {/* ── Waiting State (When alone in meeting) ────────────────── */}
       {totalCount === 1 && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-full border border-slate-800 bg-[#101624]/90 px-4 py-1.5 text-xs text-slate-300 shadow-xl backdrop-blur-xl">
-          <UsersIcon className="w-3.5 h-3.5 text-[#38BDF8]" />
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-4 py-1.5 text-xs text-slate-600 shadow-xl backdrop-blur-xl">
+          <UsersIcon className="w-3.5 h-3.5 text-[#0284C7]" />
           <span>You're the only one here. Share meeting link to invite others.</span>
         </div>
       )}
@@ -274,7 +274,7 @@ export default function MeetingStage({
            (big) with a horizontal participant strip along the bottom. */
         <div className="relative flex flex-col sm:flex-row h-full w-full p-2 sm:p-4 gap-2 sm:gap-3">
           {/* Main Focus Stage (Dominant) */}
-          <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-800/80 bg-[#101624] shadow-2xl">
+          <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-2xl">
             {screenSharer ? (
               /* Screen Share View */
               <div
@@ -302,8 +302,8 @@ export default function MeetingStage({
 
                 {/* Presenter pill (top-right, Google Meet style) */}
                 <div className="absolute top-3 right-3 flex items-center gap-2 pointer-events-none">
-                  <div className="flex min-w-0 items-center gap-2 rounded-full bg-[#080B14]/85 py-1.5 pl-1.5 pr-3 text-xs font-medium text-slate-100 shadow-lg backdrop-blur-md">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/25 text-[11px] font-semibold text-[#7DD3FC]">
+                  <div className="flex min-w-0 items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-3 text-xs font-medium text-slate-900 shadow-lg backdrop-blur-md">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#38BDF8]/25 text-[11px] font-semibold text-[#0284C7]">
                       {(screenSharer.name || "P").charAt(0).toUpperCase()}
                     </span>
                     <span className="truncate">{screenSharer.name} (Presenting)</span>

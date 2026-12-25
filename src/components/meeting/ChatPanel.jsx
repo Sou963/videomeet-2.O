@@ -105,8 +105,8 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3.5 text-xs">
         {messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center text-center text-slate-500 py-12">
-            <ChatIcon className="w-8 h-8 text-slate-600 mb-2 opacity-60" />
-            <p className="font-semibold text-slate-300">No messages yet</p>
+            <ChatIcon className="w-8 h-8 text-slate-400 mb-2 opacity-60" />
+            <p className="font-semibold text-slate-600">No messages yet</p>
             <p className="text-[11px] text-slate-500 mt-1 max-w-[200px]">
               Send a note to start collaborating with everyone in the room.
             </p>
@@ -123,7 +123,7 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
               className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
             >
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-semibold text-slate-300 text-[11px]">
+                <span className="font-semibold text-slate-600 text-[11px]">
                   {isMe ? "You" : msg.senderName}
                 </span>
                 {msg.createdAt && (
@@ -140,7 +140,7 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
                 className={`rounded-2xl px-3.5 py-2.5 max-w-[85%] text-xs leading-relaxed break-words shadow-sm ${
                   isMe
                     ? "bg-[#0EA5E9] text-white"
-                    : "bg-[#1A2437] text-slate-200 border border-slate-700/60"
+                    : "bg-slate-100 text-slate-800 border border-slate-200"
                 }`}
               >
                 {msg.message}
@@ -153,13 +153,13 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
 
       {/* ── Message Input ────────────────────────────────────────── */}
       {sendError && (
-        <p role="alert" className="border-t border-red-500/30 bg-red-950/40 px-3 py-2 text-[11px] text-red-300">
+        <p role="alert" className="border-t border-red-500/30 bg-red-50 px-3 py-2 text-[11px] text-red-600">
           {sendError}
         </p>
       )}
       <form
         onSubmit={send}
-        className="flex gap-2 border-t border-slate-800/80 p-3 bg-[#101624]/60"
+        className="flex gap-2 border-t border-slate-200 p-3 bg-slate-50"
       >
         <input
           value={text}
@@ -168,7 +168,7 @@ export default function ChatPanel({ meetingId, name, socketRef, disabled = false
             if (sendError) setSendError("");
           }}
           disabled={disabled}
-          className="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-[#151D2E] px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-[#0EA5E9]"
+          className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none transition focus:border-[#0EA5E9]"
           placeholder={disabled ? "Meeting has ended" : "Send a message to everyone…"}
           maxLength={1500}
         />

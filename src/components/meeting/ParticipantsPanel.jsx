@@ -32,30 +32,30 @@ export default function ParticipantsPanel({
       {/* ── Participant List ─────────────────────────────────────── */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 text-xs">
         {/* Local user tile */}
-        <div className="flex items-center justify-between rounded-2xl border border-slate-800/80 bg-[#1A2437] p-3 transition">
+        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-100 p-3 transition">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-night-raised text-xs font-medium text-night-ink">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-xs font-medium text-slate-900">
               {localName?.[0]?.toUpperCase() || "Y"}
             </div>
             <div>
-              <p className="font-semibold text-[#F8FAFC] flex items-center gap-1.5">
+              <p className="font-semibold text-slate-900 flex items-center gap-1.5">
                 <span>{localName || "You"}</span>
-                <span className="text-[10px] text-slate-400 font-normal">(You)</span>
+                <span className="text-[10px] text-slate-500 font-normal">(You)</span>
               </p>
               {isHost && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400">
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600">
                   <CrownIcon className="w-2.5 h-2.5" /> Host
                 </span>
               )}
               {isGuest && (
-                <span className="text-[10px] text-slate-400 font-normal">Guest</span>
+                <span className="text-[10px] text-slate-500 font-normal">Guest</span>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
             {handRaised && (
-              <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-amber-300 font-bold" title="Hand raised">
+              <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-amber-700 font-bold" title="Hand raised">
                 ✋
               </span>
             )}
@@ -72,38 +72,38 @@ export default function ParticipantsPanel({
           return (
             <div
               key={p.peerId}
-              className="flex items-center justify-between rounded-2xl border border-slate-800/60 bg-[#151D2E] p-3 hover:border-slate-700/60 transition"
+              className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3 hover:border-slate-300 transition"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-200">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-800">
                   {p.name?.[0]?.toUpperCase() || "P"}
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-200">{p.name || "Participant"}</p>
+                  <p className="font-semibold text-slate-800">{p.name || "Participant"}</p>
                   {p.role === "host" && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600">
                       <CrownIcon className="h-2.5 w-2.5" /> Host
                     </span>
                   )}
                   {p.role === "guest" && (
-                    <span className="text-[10px] text-slate-400">Guest</span>
+                    <span className="text-[10px] text-slate-500">Guest</span>
                   )}
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
                 {!hasAudio && (
-                  <span className="text-red-400" title="Muted">
+                  <span className="text-red-500" title="Muted">
                     <MicOffIcon className="w-3.5 h-3.5" />
                   </span>
                 )}
                 {!hasVideo && (
-                  <span className="text-slate-400" title="Camera off">
+                  <span className="text-slate-500" title="Camera off">
                     <VideoOffIcon className="w-3.5 h-3.5" />
                   </span>
                 )}
                 {isPeerHandRaised && (
-                  <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-amber-300 font-bold" title="Hand raised">
+                  <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-amber-700 font-bold" title="Hand raised">
                     ✋
                   </span>
                 )}
@@ -111,7 +111,7 @@ export default function ParticipantsPanel({
                   <button
                     type="button"
                     onClick={() => onRemoveParticipant(p.peerId)}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-500/15 hover:text-red-300"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-500/15 hover:text-red-600"
                     title={`Remove ${p.name || "participant"}`}
                     aria-label={`Remove ${p.name || "participant"}`}
                   >
@@ -139,9 +139,9 @@ export default function ParticipantsPanel({
       {isHost && !meetingEnded && (
         <form
           onSubmit={handleAnnounce}
-          className="border-t border-slate-800/80 p-3.5 bg-[#101624]/60"
+          className="border-t border-slate-200 p-3.5 bg-slate-50"
         >
-          <div className="flex items-center justify-between text-[11px] font-semibold text-amber-400 mb-1.5">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-amber-600 mb-1.5">
             <span className="flex items-center gap-1.5">
               <SparklesIcon className="w-3.5 h-3.5" />
               <span>Host Announcement</span>
@@ -154,7 +154,7 @@ export default function ParticipantsPanel({
               onChange={(e) => setAnnouncementText(e.target.value)}
               placeholder="Broadcast a note to all attendees…"
               maxLength={500}
-              className="min-w-0 flex-1 rounded-xl border border-slate-700/80 bg-[#151D2E] px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none transition focus:border-amber-400"
+              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 outline-none transition focus:border-amber-400"
             />
             <button
               type="submit"

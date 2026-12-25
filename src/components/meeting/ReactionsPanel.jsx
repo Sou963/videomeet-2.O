@@ -23,7 +23,7 @@ export default function ReactionsPanel({ isOpen, onClose, onSelectReaction }) {
   return (
     <div
       ref={panelRef}
-      className="absolute bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-[#151D2E]/95 p-2 shadow-2xl backdrop-blur-2xl animate-in zoom-in-95 duration-150"
+      className="absolute bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 rounded-full border border-slate-300 bg-white/95 p-2 shadow-2xl backdrop-blur-2xl animate-in zoom-in-95 duration-150"
     >
       {REACTIONS.map((r) => (
         <button
@@ -32,7 +32,7 @@ export default function ReactionsPanel({ isOpen, onClose, onSelectReaction }) {
             onSelectReaction(r);
             onClose();
           }}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-xl hover:bg-slate-700/60 hover:scale-125 transition active:scale-95"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-xl hover:bg-slate-200 hover:scale-125 transition active:scale-95"
           title={`React with ${r}`}
         >
           {r}

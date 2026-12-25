@@ -38,7 +38,7 @@ export default function MeetingControls({
 
   return (
     <footer className="relative z-30 shrink-0 px-4 py-3 sm:py-4 pointer-events-none">
-      <div className="mx-auto flex max-w-fit items-center justify-center gap-2 sm:gap-2.5 rounded-full border border-slate-800/80 bg-[#101624]/90 p-2 sm:p-2.5 shadow-2xl backdrop-blur-2xl pointer-events-auto">
+      <div className="mx-auto flex max-w-fit items-center justify-center gap-2 sm:gap-2.5 rounded-full border border-slate-200 bg-white/90 p-2 sm:p-2.5 shadow-2xl backdrop-blur-2xl pointer-events-auto">
         {/* Reactions popover */}
         <ReactionsPanel
           isOpen={showReactions && !meetingEnded}
@@ -52,7 +52,7 @@ export default function MeetingControls({
           disabled={meetingEnded}
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
             micEnabled
-              ? "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              ? "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
               : "bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30 hover:bg-red-600"
           }`}
           title={micEnabled ? "Mute Microphone (M)" : "Unmute Microphone (M)"}
@@ -67,7 +67,7 @@ export default function MeetingControls({
           disabled={meetingEnded}
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
             cameraEnabled
-              ? "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              ? "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
               : "bg-[#EF4444] text-white shadow-lg shadow-[#EF4444]/30 hover:bg-red-600"
           }`}
           title={cameraEnabled ? "Turn Off Camera (V)" : "Turn On Camera (V)"}
@@ -83,7 +83,7 @@ export default function MeetingControls({
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
             isScreenSharing
               ? "bg-[#0EA5E9] text-white shadow-lg shadow-[#0EA5E9]/40"
-              : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
           }`}
           title={isScreenSharing ? "Stop Sharing Screen" : "Share Screen"}
           aria-label={isScreenSharing ? "Stop Sharing Screen" : "Share Screen"}
@@ -98,7 +98,7 @@ export default function MeetingControls({
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
             handRaised
               ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/40"
-              : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
           }`}
           title={handRaised ? "Lower Hand (H)" : "Raise Hand (H)"}
           aria-label={handRaised ? "Lower Hand" : "Raise Hand"}
@@ -112,8 +112,8 @@ export default function MeetingControls({
           disabled={meetingEnded}
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
             showReactions
-              ? "bg-[#1A2437] text-amber-300 ring-2 ring-amber-400/50"
-              : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              ? "bg-slate-100 text-amber-700 ring-2 ring-amber-400/50"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
           }`}
           title="Send Reaction"
           aria-label="Send Reaction"
@@ -121,7 +121,7 @@ export default function MeetingControls({
           <SmileIcon className="w-5 h-5" />
         </button>
 
-        <div className="h-6 w-px bg-slate-800 mx-0.5 sm:mx-1 hidden xs:block" />
+        <div className="h-6 w-px bg-slate-200 mx-0.5 sm:mx-1 hidden xs:block" />
 
         {/* 6. Participants Drawer Toggle */}
         <button
@@ -129,7 +129,7 @@ export default function MeetingControls({
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
             activeSidebarTab === "people"
               ? "bg-[#0EA5E9] text-white shadow-lg shadow-[#0EA5E9]/30"
-              : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
           }`}
           title="Participants (P)"
           aria-label="Participants List"
@@ -143,7 +143,7 @@ export default function MeetingControls({
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
             activeSidebarTab === "chat"
               ? "bg-[#0EA5E9] text-white shadow-lg shadow-[#0EA5E9]/30"
-              : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
           }`}
           title="In-call Chat (C)"
           aria-label="Chat Panel"
@@ -158,7 +158,7 @@ export default function MeetingControls({
           className={`flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
             activeSidebarTab === "translation" || translationEnabled
               ? "bg-[#38BDF8] text-slate-950 shadow-lg shadow-[#38BDF8]/40"
-              : "bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white"
+              : "bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900"
           }`}
           title="Live Voice Translation"
           aria-label="Voice Translation Panel"
@@ -169,14 +169,14 @@ export default function MeetingControls({
         {/* 9. More Menu Trigger */}
         <button
           onClick={onOpenMoreMenu}
-          className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-[#151D2E] text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 active:scale-95"
+          className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-slate-100 text-slate-800 hover:bg-slate-300 hover:text-slate-900 transition-all duration-200 active:scale-95"
           title="More options"
           aria-label="More options"
         >
           <MoreIcon className="w-5 h-5" />
         </button>
 
-        <div className="h-6 w-px bg-slate-800 mx-0.5 sm:mx-1" />
+        <div className="h-6 w-px bg-slate-200 mx-0.5 sm:mx-1" />
 
         {/* 10. Leave Meeting (Red button, visually distinct) */}
         <button
