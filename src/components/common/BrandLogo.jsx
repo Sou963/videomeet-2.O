@@ -32,7 +32,7 @@ export default function BrandLogo({
       </div>
 
       <span
-        className={`font-semibold tracking-[-0.01em] ${sizeClasses.text} ${
+        className={`font-serif font-semibold tracking-[-0.01em] ${sizeClasses.text} ${
           isDark ? "text-night-ink" : "text-ink"
         }`}
       >
