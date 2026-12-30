@@ -88,7 +88,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col justify-between gap-2 border-t border-night-line pt-6 text-xs text-night-ink-3 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} VideoMeet</p>
-          <p>Built by SB Technology</p>
+          <a href="https://souravbosudev.vercel.app/">Built by Sourav Bosu</a>
         </div>
       </div>
     </footer>
