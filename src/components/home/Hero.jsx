@@ -39,7 +39,7 @@ export default function Hero() {
             </p>
 
             <h1
-              className="rise-in mt-4 text-[36px] font-medium leading-[1.08] tracking-[-0.02em] text-ink sm:text-[44px] lg:text-[56px]"
+              className="rise-in mt-4 text-[28px] font-medium leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px] lg:text-[44px]"
               style={{ "--delay": "110ms" }}
             >
               Online Video Meetings with Live Bengali-English Voice Translation
