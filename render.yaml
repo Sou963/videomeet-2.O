@@ -12,16 +12,9 @@ services:
         sync: false
       - key: NEXT_PUBLIC_SOCKET_URL
         sync: false
-      # Optional frontend fallback TURN, baked in at build time. Prefer
-      # configuring TURN on the backend service (TURN_URL + credentials
-      # there, see README "Configure TURN"); set these only as a fallback
-      # and redeploy the frontend after changing them. Multiple URLs are
-      # comma-separated; include TCP/TLS transports (e.g. port 80 TCP and
-      # 443 TLS) so restrictive mobile/corporate networks can reach the
-      # relay when UDP is blocked.
-      - key: NEXT_PUBLIC_TURN_URL
-        sync: false
-      - key: NEXT_PUBLIC_TURN_USERNAME
-        sync: false
-      - key: NEXT_PUBLIC_TURN_PASSWORD
-        sync: false
+      # Do NOT add NEXT_PUBLIC_TURN_* here: anything NEXT_PUBLIC_ is baked
+      # into the public JS bundle at build time, publishing the TURN
+      # password to every visitor (this leaked in production once already).
+      # TURN credentials live only on the backend service
+      # (TURN_URL + TURN_USERNAME/TURN_CREDENTIAL there) and are served
+      # per-meeting from /api/webrtc/ice-servers.

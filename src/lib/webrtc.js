@@ -14,28 +14,12 @@ import { api } from "./api";
  * Fetch ICE server config from the backend.
  * TURN credentials are fetched per call so short-lived credentials can rotate.
  */
-// Optional TURN relay configured directly on the frontend (NEXT_PUBLIC_*).
-// The backend endpoint is the primary source (its credentials can rotate),
-// but deployments that only set these env vars previously got STUN-only
-// config — and STUN alone cannot connect peers behind restrictive NATs,
-// which shows up as a participant tile stuck on "Connecting video…".
-//
-// NOTE: the RTCIceServer dictionary member is `credential`, NOT `password`.
-// Passing `password` is silently ignored, and a turn(s) URL without both
-// username and credential makes `new RTCPeerConnection()` THROW
-// (InvalidAccessError) — which kills every peer connection. So: use the
-// correct member name, and only offer the env TURN server at all when both
-// the username and password env vars are actually set.
-function envTurnServer() {
-  const urls = (process.env.NEXT_PUBLIC_TURN_URL || "")
-    .split(",")
-    .map((url) => url.trim())
-    .filter(Boolean);
-  const username = process.env.NEXT_PUBLIC_TURN_USERNAME;
-  const credential = process.env.NEXT_PUBLIC_TURN_PASSWORD;
-  if (urls.length === 0 || !username || !credential) return null;
-  return { urls, username, credential };
-}
+// TURN credentials are served ONLY by the backend endpoint below.
+// They must never come from NEXT_PUBLIC_* frontend env vars: anything in a
+// NEXT_PUBLIC_ var is baked into the public client bundle, i.e. the TURN
+// password would be world-readable (this previously happened in production).
+// If the backend is unreachable we fall back to STUN-only and report
+// turnConfigured=null ("unknown"), never a false "not configured" alarm.
 
 // Drop any ICE server entry a browser would reject constructor-wide: a
 // turn:/turns: URL without username+credential throws in
@@ -102,21 +86,20 @@ function orderIceServers(servers) {
   ];
 }
 
+// Retry instead of giving up after one short timeout. On a free-tier
+// backend (e.g. Render) the service may be asleep when the page loads:
+// the first request wakes it but takes far longer than 5-8s to answer.
+// Falling back to STUN-only there permanently breaks cross-network calls
+// for that session even though the backend TURN was fine a few seconds
+// later. Peers wait on this promise, so retrying delays media by seconds
+// on a cold start instead of failing the call on another PC/mobile.
+// Only network/timeout failures are retried — an HTTP error response
+// means the backend answered, so retrying cannot help there.
 const ICE_CONFIG_ATTEMPTS = 3;
-const ICE_CONFIG_TIMEOUT_MS = 8000;
+const ICE_CONFIG_TIMEOUT_MS = 15000;
 
 export async function getIceServers(meetingId) {
-  const envTurn = envTurnServer();
   let lastError = null;
-
-  // Retry instead of giving up after one short timeout. On a free-tier
-  // backend (e.g. Render) the service may be asleep when the page loads:
-  // the first request wakes it but takes far longer than 5s to answer.
-  // Falling back to STUN-only there permanently breaks cross-network
-  // calls for that session even though the backend TURN was fine a few
-  // seconds later. Peers wait on this promise, so retrying here delays
-  // media by seconds on a cold start instead of failing the call on
-  // another PC/mobile forever ("Waiting for ICE…").
   for (let attempt = 1; attempt <= ICE_CONFIG_ATTEMPTS; attempt += 1) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), ICE_CONFIG_TIMEOUT_MS);
@@ -128,37 +111,36 @@ export async function getIceServers(meetingId) {
       if (!Array.isArray(data.iceServers) || data.iceServers.length === 0) {
         throw new Error("Backend returned no ICE servers");
       }
-      const iceServers = orderIceServers(
-        sanitizeIceServers(envTurn ? [...data.iceServers, envTurn] : data.iceServers)
-      );
+      const iceServers = orderIceServers(sanitizeIceServers(data.iceServers));
       return {
         iceServers: iceServers.length ? iceServers : fallbackIceServers(),
-        turnConfigured: Boolean(data.turnConfigured) || Boolean(envTurn),
+        // true/false strictly mirror the backend: false here means TURN
+        // really is unconfigured server-side (credentials/URLs missing).
+        turnConfigured: Boolean(data.turnConfigured),
       };
     } catch (error) {
       lastError = error;
-      if (attempt < ICE_CONFIG_ATTEMPTS) {
-        console.warn(
-          `[WebRTC] ICE configuration attempt ${attempt} failed (${error.message}); retrying…`
-        );
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-      }
+      const backendAnswered = typeof error?.status === "number";
+      if (backendAnswered || attempt === ICE_CONFIG_ATTEMPTS) break;
+      console.warn(
+        `[WebRTC] ICE configuration attempt ${attempt} failed (${error.message}); retrying…`
+      );
+      await new Promise((resolve) => setTimeout(resolve, 2000));
     } finally {
       clearTimeout(timeout);
     }
   }
 
+  // Backend unreachable/slow: we do NOT know whether TURN is configured.
+  // Report null ("unknown") so the UI doesn't falsely claim it is missing;
+  // STUN still lets same-network peers connect meanwhile.
   console.error(
-    "[WebRTC] Could not load backend ICE configuration:",
+    "[WebRTC] Could not load backend ICE configuration (TURN status unknown):",
     lastError?.message
   );
   return {
-    iceServers: orderIceServers(
-      sanitizeIceServers(
-        envTurn ? [envTurn, ...fallbackIceServers()] : fallbackIceServers()
-      )
-    ),
-    turnConfigured: Boolean(envTurn),
+    iceServers: orderIceServers(sanitizeIceServers(fallbackIceServers())),
+    turnConfigured: null,
   };
 }
 
@@ -191,6 +173,7 @@ export function createPeer({
   onRemoteStream,
   onConnectionStatus,
   onDataChannel,
+  onTurnError,
 }) {
   const pc = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 4 });
 
@@ -456,6 +439,16 @@ export function createPeer({
       errorCode: event.errorCode,
       errorText: event.errorText,
     });
+    // A 401/403 from a TURN server means the relay rejected our allocation
+    // (invalid/expired credentials) — a connectivity failure, distinct from
+    // TURN being unconfigured. Surface it so the UI can say so accurately.
+    if (
+      typeof event.url === "string" &&
+      /^turns?:/i.test(event.url) &&
+      (event.errorCode === 401 || event.errorCode === 403)
+    ) {
+      onTurnError?.(peerId, { url: event.url, errorCode: event.errorCode });
+    }
   };
 
   pc.onsignalingstatechange = () => {

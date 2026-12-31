@@ -8,6 +8,7 @@ import {
   clearMeetingAccessToken,
   getMeetingAccessToken,
   saveMeetingAccessToken,
+  waitForBackend,
 } from "@/lib/api";
 import MeetingRoom from "@/components/meeting/MeetingRoom";
 import BrandLogo from "@/components/common/BrandLogo";
@@ -36,6 +37,8 @@ export default function MeetingPage() {
   const [isJoined, setIsJoined] = useState(false);
   const [error, setError] = useState("");
   const [joining, setJoining] = useState(false);
+  // null | "waiting" (backend waking) | "offline" — see waitForBackend
+  const [serverStatus, setServerStatus] = useState(null);
 
   // Meeting screens default to night mode. Home/dashboard keep the saved
   // preference (light by default); leaving the meeting restores it.
@@ -59,6 +62,26 @@ export default function MeetingPage() {
 
     async function loadMeeting() {
       try {
+        // The backend may be cold-starting on Render's free tier. Wait for
+        // /api/health first (showing progress) instead of failing the load
+        // while the instance wakes up.
+        let sawOffline = false;
+        const backendUp = await waitForBackend({
+          onStatus: (status) => {
+            if (status === "offline") sawOffline = true;
+            if (active) setServerStatus(status);
+          },
+        });
+        if (!active) return;
+        if (!backendUp) {
+          setError(
+            sawOffline
+              ? "You appear to be offline. Check your internet connection and try again."
+              : "Cannot reach the VideoMeet server after waiting for it to start. It may be waking up or currently unavailable — please try again in a moment."
+          );
+          return;
+        }
+
         const savedToken = getMeetingAccessToken(meetingId);
         if (savedToken) {
           try {
@@ -221,6 +244,11 @@ export default function MeetingPage() {
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Meeting ID: <span className="font-mono text-[#0284C7] dark:text-[#38BDF8]">{meetingId}</span>
             </p>
+            {serverStatus === "waiting" && !error && (
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Connecting to the VideoMeet server… on the free tier it may be waking up and take up to a minute.
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">

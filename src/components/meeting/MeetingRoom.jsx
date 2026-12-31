@@ -143,6 +143,7 @@ export default function MeetingRoom({
     remoteParticipants,
     connectionState,
     turnConfigured,
+    turnError,
     error,
     mediaWarnings,
     micEnabled,
@@ -519,6 +520,11 @@ export default function MeetingRoom({
       {turnConfigured === false && (
         <div className="z-20 border-b border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 px-4 py-2 text-center text-xs text-amber-800 dark:text-amber-200">
           TURN relay is not configured on the backend. Calls may fail across restrictive networks.
+        </div>
+      )}
+      {turnError && turnConfigured !== false && (
+        <div className="z-20 border-b border-amber-500/40 bg-amber-50 dark:bg-amber-950/40 px-4 py-2 text-center text-xs text-amber-800 dark:text-amber-200">
+          TURN relay connection failed — the backend TURN credentials may be invalid or expired. Calls on open networks may still work; restrictive networks may fail.
         </div>
       )}
       {error && (

@@ -29,9 +29,19 @@ export function getSocket(meetingToken) {
     auth: { meetingToken },
     withCredentials: false,
     autoConnect: true,
+    // Polling first (works everywhere, incl. through proxies that block
+    // WebSocket), then upgrade to WebSocket when available.
+    transports: ["polling", "websocket"],
     reconnection: true,
     reconnectionDelay: 1000,
-    reconnectionAttempts: 10,
+    reconnectionDelayMax: 10000,
+    // Enough attempts to ride out a backend cold start / deploy restart
+    // (with the capped backoff above this stays slow and polite), instead
+    // of giving up after ~30s. The singleton above prevents duplicates:
+    // repeated getSocket calls with the same token reuse this instance.
+    reconnectionAttempts: 30,
+    // Render free-tier cold starts can hold the handshake for ~a minute.
+    timeout: 45000,
   });
   return activeSocket;
 }

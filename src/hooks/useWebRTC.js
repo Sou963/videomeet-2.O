@@ -64,6 +64,11 @@ export default function useWebRTC({
   // Each entry: { peerId, name, stream, audio, video }
   const [connectionState, setConnectionState] = useState("connecting");
   const [turnConfigured, setTurnConfigured] = useState(null);
+  // True when the TURN relay itself rejected allocations (401/403 = the
+  // configured credentials are invalid/expired). Distinct from
+  // turnConfigured === false (not configured at all) and from
+  // turnConfigured === null (backend unreachable, status unknown).
+  const [turnError, setTurnError] = useState(false);
   const [error, setError] = useState("");
   const [micEnabled, setMicEnabled] = useState(initialMicEnabled);
   const [cameraEnabled, setCameraEnabled] = useState(initialCameraEnabled);
@@ -102,9 +107,18 @@ export default function useWebRTC({
     });
   }, []);
 
+  const handleTurnError = useCallback((peerId, info) => {
+    console.warn(
+      "[WebRTC] TURN relay rejected the allocation — backend TURN credentials are likely invalid or expired",
+      { peerId, ...info }
+    );
+    setTurnError(true);
+  }, []);
+
   const updatePeerConnectionStatus = useCallback(
     (peerId, status) => {
       peerStatesRef.current[peerId] = status;
+      if (status === "connected") setTurnError(false);
       updateRemoteParticipant(peerId, { connectionState: status });
 
       const statuses = Object.values(peerStatesRef.current);
@@ -288,6 +302,7 @@ export default function useWebRTC({
         },
         onConnectionStatus: updatePeerConnectionStatus,
         onDataChannel: (channel, pid) => onDataChannelRef.current?.(channel, pid),
+        onTurnError: handleTurnError,
       });
 
       peersRef.current[peerId] = { ...peer, name: peerName };
@@ -305,7 +320,7 @@ export default function useWebRTC({
       // Deterministic: only one side creates the offer
       await peer.maybeCreateOffer();
     },
-    [meetingId, peersRef, removePeer, socketRef, updateRemoteParticipant, updatePeerConnectionStatus]
+    [meetingId, peersRef, removePeer, socketRef, updateRemoteParticipant, updatePeerConnectionStatus, handleTurnError]
   );
 
   // ── Main connection effect ──────────────────────────────────────
@@ -324,7 +339,8 @@ export default function useWebRTC({
         if (cancelled) return;
         iceServersRef.current = iceConfiguration.iceServers;
         setTurnConfigured(iceConfiguration.turnConfigured);
-        if (!iceConfiguration.turnConfigured && process.env.NODE_ENV === "development") {
+        setTurnError(false);
+        if (iceConfiguration.turnConfigured === false && process.env.NODE_ENV === "development") {
           console.warn(
             "[WebRTC] TURN is not configured on the backend; calls may fail on restrictive networks."
           );
@@ -438,6 +454,7 @@ export default function useWebRTC({
               onRemoteStream: (pid, s) => updateRemoteParticipant(pid, { stream: s }),
               onConnectionStatus: updatePeerConnectionStatus,
               onDataChannel: (channel, pid) => onDataChannelRef.current?.(channel, pid),
+              onTurnError: handleTurnError,
             });
             peersRef.current[from] = { ...peer, name: "Participant", role };
             updateRemoteParticipant(from, {
@@ -807,6 +824,7 @@ export default function useWebRTC({
     remoteParticipants,
     connectionState,
     turnConfigured,
+    turnError,
     error,
     micEnabled,
     cameraEnabled,
