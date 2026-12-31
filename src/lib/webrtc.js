@@ -64,42 +64,102 @@ function sanitizeIceServers(servers) {
 }
 
 function fallbackIceServers() {
+  // Multiple independent STUN providers: a single dead/blocked STUN host
+  // must not leave a peer with no server-reflexive candidates at all.
+  // (STUN alone still cannot relay across symmetric NATs/mobile CGNAT —
+  // that is what the TURN entries below are for.)
   return [
     { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
     { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: "stun:global.turn.twilio.com:3478" },
   ];
 }
 
-export async function getIceServers(meetingId) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
-  const envTurn = envTurnServer();
-  try {
-    const data = await api(
-      `/webrtc/ice-servers?meetingId=${encodeURIComponent(meetingId)}`,
-      { signal: controller.signal }
-    );
-    if (!Array.isArray(data.iceServers) || data.iceServers.length === 0) {
-      throw new Error("Backend returned no ICE servers");
-    }
-    const iceServers = sanitizeIceServers(
-      envTurn ? [...data.iceServers, envTurn] : data.iceServers
-    );
-    return {
-      iceServers: iceServers.length ? iceServers : fallbackIceServers(),
-      turnConfigured: Boolean(data.turnConfigured) || Boolean(envTurn),
-    };
-  } catch (error) {
-    console.error("[WebRTC] Could not load backend ICE configuration:", error.message);
-    return {
-      iceServers: sanitizeIceServers(
-        envTurn ? [envTurn, ...fallbackIceServers()] : fallbackIceServers()
-      ),
-      turnConfigured: Boolean(envTurn),
-    };
-  } finally {
-    clearTimeout(timeout);
+function isTurnServer(server) {
+  const urls = Array.isArray(server?.urls) ? server.urls : [server?.urls];
+  return urls.some((url) => typeof url === "string" && /^turns?:/i.test(url));
+}
+
+// Dedupe identical entries, then put TURN first: on restrictive networks
+// (mobile carrier NAT, corporate firewalls) only a relay candidate can
+// connect, and gathering one over TCP/TLS can take a few seconds, so it
+// should not start after every STUN entry. STUN entries follow; browsers
+// still try direct (host/srflx) pairs first when both sides can.
+function orderIceServers(servers) {
+  const seen = new Set();
+  const unique = [];
+  for (const server of servers || []) {
+    const urls = Array.isArray(server.urls) ? server.urls.join(",") : server.urls;
+    const key = `${urls}|${server.username || ""}|${server.credential || ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(server);
   }
+  return [
+    ...unique.filter(isTurnServer),
+    ...unique.filter((server) => !isTurnServer(server)),
+  ];
+}
+
+const ICE_CONFIG_ATTEMPTS = 3;
+const ICE_CONFIG_TIMEOUT_MS = 8000;
+
+export async function getIceServers(meetingId) {
+  const envTurn = envTurnServer();
+  let lastError = null;
+
+  // Retry instead of giving up after one short timeout. On a free-tier
+  // backend (e.g. Render) the service may be asleep when the page loads:
+  // the first request wakes it but takes far longer than 5s to answer.
+  // Falling back to STUN-only there permanently breaks cross-network
+  // calls for that session even though the backend TURN was fine a few
+  // seconds later. Peers wait on this promise, so retrying here delays
+  // media by seconds on a cold start instead of failing the call on
+  // another PC/mobile forever ("Waiting for ICE…").
+  for (let attempt = 1; attempt <= ICE_CONFIG_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), ICE_CONFIG_TIMEOUT_MS);
+    try {
+      const data = await api(
+        `/webrtc/ice-servers?meetingId=${encodeURIComponent(meetingId)}`,
+        { signal: controller.signal }
+      );
+      if (!Array.isArray(data.iceServers) || data.iceServers.length === 0) {
+        throw new Error("Backend returned no ICE servers");
+      }
+      const iceServers = orderIceServers(
+        sanitizeIceServers(envTurn ? [...data.iceServers, envTurn] : data.iceServers)
+      );
+      return {
+        iceServers: iceServers.length ? iceServers : fallbackIceServers(),
+        turnConfigured: Boolean(data.turnConfigured) || Boolean(envTurn),
+      };
+    } catch (error) {
+      lastError = error;
+      if (attempt < ICE_CONFIG_ATTEMPTS) {
+        console.warn(
+          `[WebRTC] ICE configuration attempt ${attempt} failed (${error.message}); retrying…`
+        );
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  console.error(
+    "[WebRTC] Could not load backend ICE configuration:",
+    lastError?.message
+  );
+  return {
+    iceServers: orderIceServers(
+      sanitizeIceServers(
+        envTurn ? [envTurn, ...fallbackIceServers()] : fallbackIceServers()
+      )
+    ),
+    turnConfigured: Boolean(envTurn),
+  };
 }
 
 // ── Peer wrapper ─────────────────────────────────────────────────────
@@ -308,6 +368,21 @@ export function createPeer({
     restartInProgress = true;
     restartAttempts += 1;
     try {
+      // Refresh ICE servers before restarting: backend-issued TURN
+      // credentials are short-lived (coturn REST / provider ephemeral
+      // creds, ~1h). Restarting with the stale credentials captured when
+      // this peer was created can never gather a relay candidate again,
+      // so a long call — or a mobile peer returning from the background —
+      // stays on "Waiting for ICE…" even though a fresh config works.
+      try {
+        const freshConfiguration = await getIceServers(meetingId);
+        pc.setConfiguration({ iceServers: freshConfiguration.iceServers });
+      } catch (refreshError) {
+        console.warn(
+          "[WebRTC] Could not refresh ICE servers before restart:",
+          refreshError.message
+        );
+      }
       const offer = await pc.createOffer({ iceRestart: true });
       await pc.setLocalDescription(offer);
       socket.emit("webrtc-signal", {
